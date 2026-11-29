@@ -39,9 +39,11 @@ interface LastSprintResult {
 }
 
 // 스프린트가 없는 주말이면 null (RaceResults가 null일 때 FP2·FP3를 불러옴)
-export async function getLastSprintRaceResult(): Promise<LastSprintResult | null> {
+export async function getLastSprintRaceResult(
+  round = "last"
+): Promise<LastSprintResult | null> {
   try {
-    const data = await fetchJolpica<JolpicaSprint>("current/last/sprint.json");
+    const data = await fetchJolpica<JolpicaSprint>(`current/${round}/sprint.json`);
     const race = data.RaceTable.Races[0];
     if (!race) return null;
 

@@ -4,14 +4,15 @@ interface OpenF1Session {
   session_key: number;
   session_name: string;
   meeting_key: number;
-  date_end: string;
+  date_start: string;
 }
 
 interface OpenF1PracticeResult {
   session_key: number;
   position: number;
   driver_number: number;
-  duration?: number | null;
+  // 연습 주행은 숫자, 퀄리파잉은 [Q1, Q2, Q3]
+  duration?: number | (number | null)[] | null;
 }
 
 interface OpenF1PracticeDriver {
@@ -64,8 +65,7 @@ interface WeekendData {
 // (OpenF1 호출 제한 대응: 세션 수와 상관없이 총 3번 호출. 실패하면 캐시를 비워 재시도)
 let weekendPromise: Promise<WeekendData | null> | null = null;
 
-// 종료된 마지막 레이스가 속한 주말
-// (meeting_key=latest는 다음 주말이 시작되면 넘어가서 레이스 탭과 어긋남)
+// FP1이 이미 시작한 가장 최근 주말
 function loadWeekend(): Promise<WeekendData | null> {
   if (!weekendPromise) {
     weekendPromise = (async () => {
@@ -73,34 +73,32 @@ function loadWeekend(): Promise<WeekendData | null> {
       const sessions = await getJson<OpenF1Session[]>(`sessions?year=${year}`);
 
       const now = Date.now();
-      const lastRace = sessions
+      const latestFp1 = sessions
         .filter(
           (s) =>
-            s.session_name === "Race" && new Date(s.date_end).getTime() < now
+            s.session_name === "Practice 1" &&
+            new Date(s.date_start).getTime() <= now
         )
-        .sort((a, b) => a.date_end.localeCompare(b.date_end))
+        .sort((a, b) => a.date_start.localeCompare(b.date_start))
         .at(-1);
-      if (!lastRace) return null;
+      if (!latestFp1) return null;
 
       const sessionKeyByName = new Map(
         sessions
-          .filter((s) => s.meeting_key === lastRace.meeting_key)
+          .filter((s) => s.meeting_key === latestFp1.meeting_key)
           .map((s) => [s.session_name, s.session_key])
       );
-      const firstPracticeKey = sessionKeyByName.get("Practice 1");
-      if (firstPracticeKey === undefined) return null;
-
       const [results, drivers] = await Promise.all([
         getJson<OpenF1PracticeResult[]>(
-          `session_result?meeting_key=${lastRace.meeting_key}`
+          `session_result?meeting_key=${latestFp1.meeting_key}`
         ),
         getJson<OpenF1PracticeDriver[]>(
-          `drivers?session_key=${firstPracticeKey}`
+          `drivers?session_key=${latestFp1.session_key}`
         ),
       ]);
 
       return {
-        meetingKey: lastRace.meeting_key,
+        meetingKey: latestFp1.meeting_key,
         sessionKeyByName,
         results,
         acronyms: new Map(drivers.map((d) => [d.driver_number, d.name_acronym])),
@@ -114,7 +112,7 @@ function loadWeekend(): Promise<WeekendData | null> {
 }
 
 // 71.717 → "1:11.717"
-function formatLapTime(seconds?: number | null): string {
+function formatLapTime(seconds?: OpenF1PracticeResult["duration"]): string {
   if (typeof seconds !== "number") return "";
   const minutes = Math.floor(seconds / 60);
   const rest = (seconds - minutes * 60).toFixed(3).padStart(6, "0");
@@ -159,6 +157,27 @@ async function getLastPracticeResult(
   } catch (error) {
     console.error(`Error fetching last practice ${practiceNumber} result:`, error);
     return null;
+  }
+}
+
+// 이번 주말 퀄리파잉 기록: 드라이버 번호 → [Q1, Q2, Q3]
+// (Jolpica에 순위만 있고 기록이 비어 있을 때 채우는 용도. 위의 주말 데이터를 같이 써서 요청이 늘지 않음)
+export async function getWeekendQualifyTimes(): Promise<Map<number, string[]>> {
+  try {
+    const weekend = await loadWeekend();
+    const sessionKey = weekend?.sessionKeyByName.get("Qualifying");
+
+    return new Map(
+      (weekend?.results ?? [])
+        .filter((r) => r.session_key === sessionKey)
+        .map((r) => [
+          r.driver_number,
+          Array.isArray(r.duration) ? r.duration.map(formatLapTime) : [],
+        ])
+    );
+  } catch (error) {
+    console.error("Error fetching qualify times:", error);
+    return new Map();
   }
 }
 

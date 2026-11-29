@@ -21,6 +21,20 @@ export function findNextRace(
   });
 }
 
+// FP1이 이미 시작한 가장 최근 라운드. 결과 화면은 이 라운드를 보여준다.
+export function findCurrentWeekend(
+  races: NextRaceItem[],
+  now: Date = new Date(),
+): NextRaceItem | undefined {
+  return races
+    .filter((race) => {
+      const fp1 = race.schedule?.fp1;
+      const start = fp1 && parseUtc(fp1.date, fp1.time);
+      return start && start <= now;
+    })
+    .at(-1);
+}
+
 // 한국 날짜(KST) 기준 "YYYY-MM-DD"를 UTC 자정 시각(ms)으로 바꿔 날짜 차이를 정수로 계산하게 한다
 const kstDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Seoul",

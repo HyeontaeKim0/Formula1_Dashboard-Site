@@ -45,9 +45,11 @@ export interface LastRaceResultResponse {
 
 // 에러를 던지는 버전: 정적 페이지(ISR)가 실패한 결과를 저장하지 않도록 서버 컴포넌트에서 사용
 // 마지막 레이스가 아직 없는 경우(Races가 빈 배열)는 에러가 아니라 null
-export async function fetchLastRaceResult(): Promise<LastRaceResultResponse | null> {
+export async function fetchLastRaceResult(
+  round = "last"
+): Promise<LastRaceResultResponse | null> {
   const data = await fetchJolpica<JolpicaRaceResults>(
-    "current/last/results.json"
+    `current/${round}/results.json`
   );
   const race = data.RaceTable.Races[0];
   if (!race) return null;
@@ -70,9 +72,11 @@ export async function fetchLastRaceResult(): Promise<LastRaceResultResponse | nu
 }
 
 // 에러를 null로 바꾸는 안전판: 클라이언트 컴포넌트 등 기존 호출처용
-export async function getLastRaceResult(): Promise<LastRaceResultResponse | null> {
+export async function getLastRaceResult(
+  round?: string
+): Promise<LastRaceResultResponse | null> {
   try {
-    return await fetchLastRaceResult();
+    return await fetchLastRaceResult(round);
   } catch (error) {
     console.error("Error fetching last race result:", error);
     return null;

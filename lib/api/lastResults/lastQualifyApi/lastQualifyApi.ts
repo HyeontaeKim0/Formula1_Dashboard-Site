@@ -40,10 +40,12 @@ interface LastQualifyResult {
   races: { qualyResults: QualifyResultItem[] };
 }
 
-export async function getLastQualifyResult(): Promise<LastQualifyResult | null> {
+export async function getLastQualifyResult(
+  round = "last"
+): Promise<LastQualifyResult | null> {
   try {
     const data = await fetchJolpica<JolpicaQualifying>(
-      "current/last/qualifying.json"
+      `current/${round}/qualifying.json`
     );
     const race = data.RaceTable.Races[0];
     if (!race) return null;

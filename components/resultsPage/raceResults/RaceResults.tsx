@@ -8,6 +8,7 @@ import {
   getLastPractice1Result,
   getLastPractice2Result,
   getLastPractice3Result,
+  getWeekendQualifyTimes,
 } from "@/lib/api/lastResults/lastPracticeApi/lastPracticeApi";
 import type { DriverResult, PodiumDriver } from "@/lib/types/types";
 
@@ -18,6 +19,11 @@ import {
   getTeamName,
 } from "@/lib/utils/driverUtils";
 import RacingTypeTabMenu from "./components/RacingTypeTabMenu";
+import {
+  getSeasonSchedule,
+  type NextRaceItem,
+} from "@/lib/api/nextRacesApi/nextRacesApi";
+import { findCurrentWeekend } from "@/lib/utils/scheduleUtils";
 
 import DataTable from "./components/DataTable";
 import PodiumStage from "../podiumSection/components/PodiumStage";
@@ -29,6 +35,7 @@ export default function RaceResults({
 }) {
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [weekend, setWeekend] = useState<NextRaceItem | undefined>(undefined);
   const [lastRaceResult, setLastRaceResult] = useState<any | null>(null);
   const [freePractice1Result, setFreePractice1Result] = useState<any | null>(
     null,
@@ -41,6 +48,9 @@ export default function RaceResults({
   );
   const [sprintResult, setSprintResult] = useState<any | null>(null);
   const [qualifyingResult, setQualifyingResult] = useState<any | null>(null);
+  const [qualifyTimes, setQualifyTimes] = useState(
+    new Map<number, string[]>(),
+  );
   const [view, setView] = useState<
     "practice" | "sprint" | "qualifying" | "race"
   >("race");
@@ -49,17 +59,23 @@ export default function RaceResults({
     const fetchAllResults = async () => {
       setIsLoading(true);
       try {
+        const { races } = await getSeasonSchedule();
+        const currentWeekend = findCurrentWeekend(races);
+        const round = currentWeekend?.raceId;
+        setWeekend(currentWeekend);
+
         const [race, practice1, sprint, qualify] = await Promise.all([
-          getLastRaceResult(),
+          getLastRaceResult(round),
           getLastPractice1Result(),
-          getLastSprintRaceResult(),
-          getLastQualifyResult(),
+          getLastSprintRaceResult(round),
+          getLastQualifyResult(round),
         ]);
 
         setLastRaceResult(race);
         setFreePractice1Result(practice1);
         setSprintResult(sprint);
         setQualifyingResult(qualify);
+        setQualifyTimes(await getWeekendQualifyTimes());
 
         if (!sprint) {
           const [practice2, practice3] = await Promise.all([
@@ -117,9 +133,12 @@ export default function RaceResults({
         driverCode: result.driver?.code || result.driver?.driverId || "",
         driverNumber: result.driver?.number || "",
         team: getTeamName(result.driver?.number) || "",
-        time: result.q1 || "",
-        time2: result.q2 || "",
-        time3: result.q3 || "",
+        time:
+          result.q1 || qualifyTimes.get(Number(result.driver?.number))?.[0] || "",
+        time2:
+          result.q2 || qualifyTimes.get(Number(result.driver?.number))?.[1] || "",
+        time3:
+          result.q3 || qualifyTimes.get(Number(result.driver?.number))?.[2] || "",
         laps: result.laps || result.numberOfLaps || lastRaceResult?.laps || 0,
         points: result.points || 0,
         teamColor: getTeamColor(result.driver?.number) || "",
@@ -248,7 +267,10 @@ export default function RaceResults({
           <RacingTypeTabMenu
             view={view}
             setView={setView}
-            lastRaceResult={lastRaceResult}
+            lastRaceResult={
+              // 결선 전에는 레이스 결과가 없어서, 제목의 서킷 정보는 일정에서 가져온다
+              (weekend && { races: { circuit: weekend.circuit } }) as any
+            }
             isLoading={isLoading}
           />
         </div>
