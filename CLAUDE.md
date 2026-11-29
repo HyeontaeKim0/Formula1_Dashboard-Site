@@ -4,7 +4,7 @@
 
 ## 프로젝트 개요
 
-- OpenF1 API 기반 F1 정보 대시보드 (개인 포트폴리오 프로젝트, 1인 개발)
+- Jolpica(Ergast 호환)·OpenF1 API 기반 F1 정보 대시보드. 일정·결과·순위는 주로 Jolpica, 연습 주행 기록 등은 OpenF1 (개인 포트폴리오 프로젝트, 1인 개발)
 - Next.js 14 App Router, TypeScript, Tailwind CSS, Recharts
 - 주요 페이지: `/` 홈, `/news`(작업 중), `/result`, `/schedule`, `/standings`, `/driverChart`, `/board`(UI 프로토타입)
 - 데이터 조회는 `lib/api/*`에 있고, 서버 컴포넌트에서 `fetch(..., { next: { revalidate: 3600 } })`로 캐싱
@@ -60,7 +60,7 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
 
 핵심 아이디어: 3단계에서 만드는 `ChartSpec`을 4단계 LLM 구조화 출력 형식으로 그대로 사용해요.
 
-### 진행 상황과 결정 사항 (2026-11-27 기준)
+### 진행 상황과 결정 사항 (2026-11-30 기준)
 
 **끝난 것**
 - 미사용 정리: 중복 파일, `prisma`·`tsx` 의존성, 구버전 `Podium`, `/drivers` 페이지와 `lib/openf1.ts`, 미사용 이미지·타입
@@ -93,7 +93,15 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
 - 이전 뉴스 잔여 코드 삭제(2026-11-27): `lib/api/newsParser/`, `NewsItem`, `cdn-9.motorsport.com` 설정, README 설명. `rss-parser` 패키지는 새 코드의 XML 해석용으로 남김
 - 뉴스 페이지 1차(2026-11-27, 임시 디자인, `d6fef40` 이후 수정 중): `lib/api/newsApi/newsApi.ts`가 BBC Sport F1 RSS를 `fetch`(`revalidate: 600`)로 받아 `rss-parser`의 `parseString`으로 해석하고, 썸네일은 `customFields`의 `media:thumbnail`에서 읽는다. `NewsList`(서버 컴포넌트)가 `components/newsPage/card/`의 카드로 표시. 로컬 `/news`에서 제목·썸네일 표시를 캡처로 확인(카드 폴더 이동 전, 1600px, 받은 HTML의 이미지 주소 69개)
 
+- 결과 화면을 "이번 주말" 기준으로 변경(2026-11-29, `cc81af3`): FP1이 이미 시작한 가장 최근 라운드를 보여준다(`scheduleUtils.ts`의 `findCurrentWeekend`)
+  - 이유: 기존에는 레이스·퀄리파잉·스프린트가 `current/last`(마지막 결선)라서, 주말이 시작돼도 지난 라운드가 보였고 연습 주행 탭과 라운드가 어긋났다
+  - `RaceResults`가 `getSeasonSchedule`로 라운드를 정해 `getLastRaceResult`·`getLastQualifyResult`·`getLastSprintRaceResult`에 넘긴다(`current/{round}/...`). 결선 전에는 레이스 결과가 없으므로 탭 제목의 서킷 정보는 일정에서 가져온다
+  - 연습 주행(`loadWeekend`)도 "종료된 마지막 레이스의 주말" → "FP1이 시작한 가장 최근 주말"로 변경
+  - Jolpica 퀄리파잉에 순위만 있고 기록이 빈 경우, OpenF1 `session_result`의 `duration` 배열([Q1, Q2, Q3])로 채운다(`getWeekendQualifyTimes`, 기존 주말 데이터 재사용이라 요청 추가 없음)
+  - 미사용 `components/common/card/card.tsx` 삭제
+
 **진행 중**
+- **작업 순서(2026-11-30 결정)**: 뉴스 페이지 마무리 → 새 홈 조립 → 그다음 AI 기능 검토. AI 방식(텍스트 답변 에이전트/차트 출력, Claude API/Vercel AI SDK)은 그때 정한다
 - 홈 개편: 결과 페이지 분리까지 완료. 새 홈은 각 페이지의 핵심 컴포넌트를 간략히 모아 보여주는 역할로 보고, 원본 페이지를 먼저 만든 뒤 마지막에 조립한다. 그때까지 기존 홈 유지(포트폴리오 열람 가능성 때문에 비우지 않음). 홈 자리: 다음 레이스(일정)·최근 결과(`/result`)·챔피언십(순위)·최신 뉴스(뉴스). 현재 홈의 포디움(`PodiumNew`)은 임시이며 뺄 예정
 - 남은 큰 작업: 새 홈(f1-boxbox 홈 구성은 구조만 참고, 에셋 복사 안 함), 뉴스, 게시판(백엔드 필요, 방향 미정)
 - 뉴스: 원본 페이지(`/news`)를 먼저 완성하고, 홈 헤드라인은 그다음. 남은 것:
@@ -102,11 +110,14 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
   - 제목·링크 없는 항목 제외, 조회 실패와 빈 목록 안내, `loading.tsx` 화면
   - 이미지 `loading="lazy"`, 표시 개수 또는 "더 보기", 정식 디자인(사용자 레퍼런스가 있으면 그 방향으로)
   - BBC 이용 조건 확인 전까지 배포에서 숨기기: `news/page.tsx`에서 production일 때 `notFound()` (제안, 아직 미적용). 메뉴만 숨기면 주소로는 접근 가능
+  - 주의(2026-11-30 확인): `Navbar.tsx`의 뉴스 메뉴 주석이 로컬에서 풀려 있음(미커밋). 위 숨김 처리 전에 커밋·배포되면 뉴스가 노출된다
 - 시즌 종료 전용 화면 컴포넌트는 나중에 만든다(일정 페이지의 종료 문구 자리, 종료일 때만 표시)
 - 시즌 전체 카드의 추가 디자인(라운드 번호·상태 칩·스프린트 표시·날짜 범위 `formatKstDateRange`)은 보류
 
 **결정 사항**
 - AI 기능은 기능 추가·모바일 확인 뒤 고도화 단계로 미룬다
+- 당분간 순서(2026-11-30 결정): 뉴스 페이지 마무리 → 새 홈 조립 → 그다음 AI 기능 검토. AI 기능(F1 질문 에이전트 등)은 착수를 정할 때 방향·SDK·도구를 다시 정한다
+- 작업 순서(2026-11-30 결정): 뉴스 페이지 마무리 → 새 홈 조립 → AI 기능 검토. AI는 F1 질문 에이전트(LLM + tool) 형태도 후보로 둔다
 - 뉴스는 영문 기사를 가져온다(F1 한글 기사가 많지 않음)
 - 뉴스 화면에는 썸네일이 필요하다. Formula1.com 피드는 기사별 이미지와 시간이 없어 쓰지 않고, BBC Sport 피드로 진행한다(확인 당시 69개 항목에 이미지·시간 있음). **BBC 이용 조건은 미확인**(확인 도구가 BBC 접속을 거부). 브라우저에서 확인할 것: RSS의 외부 사이트 표시, 이미지 포함 여부, 출처·링크 조건, 번역 허용: https://www.bbc.co.uk/usingthebbc/terms/
 - 번역은 아직 정하지 않음. 검토한 것:
@@ -137,7 +148,8 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
 - `/news` 배포 노출 여부는 확인 안 함
 - ESLint 설정이 없어 `npm run lint`는 설정 질문만 뜨고 실행되지 않음
 - 2026-11-26 작업 후 `tsc --noEmit`은 통과. `next build`와 배포 상태는 확인 안 함
-- 포디움 PNG, `Abu_Dhabi.jpg`(6.7MB)는 사용자가 webp로 변환할 예정
+- 아부다비 이미지는 `Abu_Dhabi.webp`(912KB)로 변환 완료, 코드도 webp 사용. 원본 `assets/img/gp/Abu_Dhabi.jpg`(6.7MB)는 참조 없음 → 삭제 예정
+- 포디움 PNG(최대 2.4MB)는 아직 변환 전
 
 **나중 아이디어 (착수 미정)**
 - OpenF1 `weather` 데이터(기온·강수 등, 세션 키가 있는 측정값)에 따라 배경 애니메이션 바꾸기. 재미 삼아 낸 아이디어
@@ -161,5 +173,5 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
 npm run dev      # 개발 서버
 npm run build    # 프로덕션 빌드 (페이지별 First Load JS 확인)
 npm run start    # 프로덕션 서버 (Lighthouse 측정은 이걸로)
-npm run lint
+npm run lint     # 현재 ESLint 설정이 없어 설정 질문만 뜨고 실행되지 않음
 ```
