@@ -24,8 +24,9 @@ function isNavItemActive(
   hash: string,
 ) {
   if (item.href === "/news") {
-    return pathname === "/news";
+    return pathname === "/news" || pathname.startsWith("/news/");
   }
+
   if (item.href === "/standings") {
     return pathname === "/standings";
   }
