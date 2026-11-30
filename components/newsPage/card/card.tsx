@@ -15,10 +15,15 @@ export default function Card({ newsArticle }: { newsArticle: NewsArticle }) {
       </div>
       <div className="p-4">
         <h2>
-          <p className="mt-2 text-xs text-muted">
-            {newsArticle.source} · {newsArticle.publishedLabel}
-          </p>
+          <div className="mt-2 text-xs text-muted">
+            <div className="font-bold text-lg">{newsArticle.title}</div>
+          </div>
         </h2>
+        <div>
+          <div className="text-xs text-muted mt-5">
+            {newsArticle.source} · {newsArticle.publishedLabel}
+          </div>
+        </div>
       </div>
     </Link>
   );
