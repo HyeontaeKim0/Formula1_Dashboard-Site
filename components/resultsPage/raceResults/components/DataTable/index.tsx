@@ -6,7 +6,37 @@ import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
 import MobileResultCard from "./MobileResultCard";
 import type { ViewType } from "./types";
 
-const MOBILE_PREVIEW_LIMIT = 10;
+const PREVIEW_LIMIT = 10;
+
+function MoreResultsButton({
+  showAll,
+  hiddenCount,
+  onToggle,
+}: {
+  showAll: boolean;
+  hiddenCount: number;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt"
+    >
+      {showAll ? (
+        <>
+          <ChevronUp size={16} />
+          접기
+        </>
+      ) : (
+        <>
+          <ChevronDown size={16} />
+          전체 결과 보기 ({hiddenCount}명 더)
+        </>
+      )}
+    </button>
+  );
+}
 
 function getTableHeaders(view: ViewType) {
   if (view === "practice") {
@@ -35,16 +65,18 @@ export default function DataTable({
   isLoading: boolean;
 }) {
   const headers = getTableHeaders(view);
-  const [showAllMobile, setShowAllMobile] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
-    setShowAllMobile(false);
+    setShowAll(false);
   }, [view]);
 
-  const mobileResults = showAllMobile
+  const visibleResults = showAll
     ? raceResults
-    : raceResults.slice(0, MOBILE_PREVIEW_LIMIT);
-  const hasMoreMobile = !isLoading && raceResults.length > MOBILE_PREVIEW_LIMIT;
+    : raceResults.slice(0, PREVIEW_LIMIT);
+  const hasMore = !isLoading && raceResults.length > PREVIEW_LIMIT;
+  const hiddenCount = raceResults.length - PREVIEW_LIMIT;
+  const toggleShowAll = () => setShowAll((prev) => !prev);
 
   return (
     <>
@@ -55,7 +87,7 @@ export default function DataTable({
         ) : (
           <>
             <div>
-              {mobileResults.map((result, index) => (
+              {visibleResults.map((result, index) => (
                 <MobileResultCard
                   key={`mobile-${result.position}-${index}`}
                   result={result}
@@ -63,25 +95,12 @@ export default function DataTable({
                 />
               ))}
             </div>
-            {hasMoreMobile && (
-              <button
-                type="button"
-                onClick={() => setShowAllMobile((prev) => !prev)}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt"
-              >
-                {showAllMobile ? (
-                  <>
-                    <ChevronUp size={16} />
-                    접기
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown size={16} />
-                    전체 결과 보기 ({raceResults.length - MOBILE_PREVIEW_LIMIT}
-                    명 더)
-                  </>
-                )}
-              </button>
+            {hasMore && (
+              <MoreResultsButton
+                showAll={showAll}
+                hiddenCount={hiddenCount}
+                onToggle={toggleShowAll}
+              />
             )}
           </>
         )}
@@ -110,7 +129,7 @@ export default function DataTable({
             {isLoading || raceResults.length === 0 ? (
               <EmptyOrLoading isLoading={isLoading} colSpan={headers.length} />
             ) : (
-              raceResults.map((result, index) => (
+              visibleResults.map((result, index) => (
                 <DesktopResultRow
                   key={`${result.position}-${index}`}
                   result={result}
@@ -121,6 +140,13 @@ export default function DataTable({
             )}
           </tbody>
         </table>
+        {hasMore && (
+          <MoreResultsButton
+            showAll={showAll}
+            hiddenCount={hiddenCount}
+            onToggle={toggleShowAll}
+          />
+        )}
       </div>
     </>
   );
