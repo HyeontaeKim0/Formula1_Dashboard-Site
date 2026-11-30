@@ -23,43 +23,63 @@ export default function NextNextRace({
     (race) => race.raceId === nextRound,
   );
 
+  console.log("nextRace", nextRace);
+
   return (
     <div className="relative h-full min-h-[200px] w-full overflow-hidden">
       {/* 백그라운드를 이미지로 채우기 위에 전체 투명도 50% 검은 배경 씌우기 */}
-      <div
-        className="left-0 top-0 h-full min-h-[200px] w-full bg-cover bg-center p-5 sm:p-6"
-        style={{
-          backgroundImage: `url(${getNextNextRaceImageUrl(nextRace?.circuit.circuitId ?? "")})`,
-          backgroundColor: "rgba(0, 0, 0, 0.6)",
-          backgroundBlendMode: "multiply",
-        }}
-      >
-        <div className="flex gap-4">
-          <div className="flex items-center justify-center">
-            <img
-              src={getCountryFlagUrl(nextRace?.circuit.city ?? "")}
-              alt={nextRace?.circuit.city ?? ""}
-              width={50}
-              height={50}
-            />
-          </div>
+
+      {nextRace === undefined ? (
+        <div
+          className="left-0 top-0 h-full min-h-[200px] w-full bg-cover bg-center p-5 sm:p-6"
+          style={{
+            backgroundImage: `url(${getNextNextRaceImageUrl("dummy")})`,
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
+            backgroundBlendMode: "multiply",
+          }}
+        >
           <div>
-            <div className="text-xl font-bold text-white sm:text-2xl">
-              {getCircuitName(nextRace?.circuit.circuitId ?? "")}
+            <div className="text-xl font-bold text-white sm:text-3xl">
+              시즌 종료
             </div>
-            <div className="text-xs  text-white">{nextRace?.raceName}</div>
           </div>
         </div>
-        {/* 위치는 오른쪽 아래로 */}
-        <div className="absolute bottom-6 right-6">
-          <div className="text-right font-display text-5xl font-extrabold leading-none text-white [font-stretch:125%] sm:text-6xl">
-            {getDDayLabel(
-              nextRace?.schedule?.race?.date,
-              nextRace?.schedule?.race?.time,
-            )}
+      ) : (
+        <div
+          className="left-0 top-0 h-full min-h-[200px] w-full bg-cover bg-center p-5 sm:p-6"
+          style={{
+            backgroundImage: `url(${getNextNextRaceImageUrl(nextRace?.circuit.circuitId ?? "")})`,
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
+            backgroundBlendMode: "multiply",
+          }}
+        >
+          <div className="flex gap-4">
+            <div className="flex items-center justify-center">
+              <img
+                src={getCountryFlagUrl(nextRace?.circuit.city ?? "")}
+                alt={nextRace?.circuit.city ?? ""}
+                width={50}
+                height={50}
+              />
+            </div>
+            <div>
+              <div className="text-xl font-bold text-white sm:text-2xl">
+                {getCircuitName(nextRace?.circuit.circuitId ?? "")}
+              </div>
+              <div className="text-xs  text-white">{nextRace?.raceName}</div>
+            </div>
+          </div>
+          {/* 위치는 오른쪽 아래로 */}
+          <div className="absolute bottom-6 right-6">
+            <div className="text-right font-display text-5xl font-extrabold leading-none text-white [font-stretch:125%] sm:text-6xl">
+              {getDDayLabel(
+                nextRace?.schedule?.race?.date,
+                nextRace?.schedule?.race?.time,
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
