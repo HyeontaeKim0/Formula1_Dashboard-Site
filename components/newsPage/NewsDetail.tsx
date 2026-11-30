@@ -3,13 +3,7 @@ import type { NewsArticle } from "@/lib/api/newsApi/newsApi";
 import { useNewsTranslation } from "./translation/useTranslation";
 import TranslateButton from "./translation/button/TranslationBtn";
 
-export default function NewsDetail({
-  article,
-  publishedLabel,
-}: {
-  article: NewsArticle;
-  publishedLabel: string;
-}) {
+export default function NewsDetail({ article }: { article: NewsArticle }) {
   const { texts, ...translation } = useNewsTranslation([
     article.title,
     article.description,
@@ -32,7 +26,7 @@ export default function NewsDetail({
         </p>
       )}
       <p className="mt-2 text-sm text-muted">
-        {article.source} · {publishedLabel}
+        {article.source} · {article.publishedLabel}
       </p>
       <p lang={isTranslated ? "ko" : "en"} className="mt-4">
         {description}

@@ -9,6 +9,7 @@ export interface NewsArticle {
   url: string;
   source: string;
   publishedAt: string;
+  publishedLabel: string;
   media: { thumbnail: string }; // 썸네일
 }
 
@@ -43,6 +44,13 @@ export async function getNews(): Promise<NewsArticle[]> {
             id,
             title: item.title,
             description: item.contentSnippet || "",
+            publishedLabel: item.isoDate
+              ? new Date(item.isoDate).toLocaleString("ko-KR", {
+                  timeZone: "Asia/Seoul",
+                  dateStyle: "long",
+                  timeStyle: "short",
+                })
+              : "",
             url: item.link,
             source: "BBC Sport",
             publishedAt: item.isoDate || "",

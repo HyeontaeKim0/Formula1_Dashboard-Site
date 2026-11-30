@@ -11,11 +11,5 @@ export default async function NewsDetailPage({
   const article = news.find((item) => item.id === params.id);
   if (!article) notFound();
 
-  const publishedLabel = new Date(article.publishedAt).toLocaleString("ko-KR", {
-    timeZone: "Asia/Seoul",
-    dateStyle: "long",
-    timeStyle: "short",
-  });
-
-  return <NewsDetail article={article} publishedLabel={publishedLabel} />;
+  return <NewsDetail article={article} />;
 }

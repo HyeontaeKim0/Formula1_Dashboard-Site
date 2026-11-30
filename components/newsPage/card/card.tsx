@@ -14,7 +14,11 @@ export default function Card({ newsArticle }: { newsArticle: NewsArticle }) {
         />
       </div>
       <div className="p-4">
-        <h2>{newsArticle.title}</h2>
+        <h2>
+          <p className="mt-2 text-xs text-muted">
+            {newsArticle.source} · {newsArticle.publishedLabel}
+          </p>
+        </h2>
       </div>
     </Link>
   );
