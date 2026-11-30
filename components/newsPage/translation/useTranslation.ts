@@ -98,7 +98,10 @@ export function useNewsTranslation(texts: string[]) {
   };
 
   return {
-    texts: status === "translated" ? results : texts,
+    texts:
+      status === "translated" || status === "translating"
+        ? texts.map((text) => cache.get(text) ?? text)
+        : texts,
     status,
     progress,
     translate,

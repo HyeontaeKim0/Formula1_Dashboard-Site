@@ -11,6 +11,7 @@ export default function Card({ newsArticle }: { newsArticle: NewsArticle }) {
           src={newsArticle.media.thumbnail}
           alt={newsArticle.title}
           className="w-full h-full object-cover"
+          loading="lazy"
         />
       </div>
       <div className="p-4">
