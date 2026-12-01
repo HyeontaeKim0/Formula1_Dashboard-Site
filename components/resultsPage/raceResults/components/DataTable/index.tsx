@@ -107,7 +107,7 @@ export default function DataTable({
                 className="text-sm font-semibold text-muted transition-colors hover:text-asphalt"
               >
                 <span className="cursor-pointer mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt">
-                  전체보기 버튼
+                  전체 보기
                 </span>
               </Link>
             ) : (
