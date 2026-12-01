@@ -115,6 +115,7 @@ export default function RaceResults({
         driverNumber: result.driver?.number || "",
         team: getTeamName(result.driver?.number) || "",
         time: result.time || result.duration || "",
+        fastestLap: result.fastestLap,
         laps: result.laps || result.numberOfLaps || lastRaceResult?.laps || 0,
         points: result.points || 0,
         teamColor: getTeamColor(result.driver?.number) || "",

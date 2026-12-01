@@ -1,6 +1,7 @@
 import type { DriverResult } from "@/lib/types/types";
 import { getDriverHeadshotUrl, getTeamLogoUrl } from "@/lib/utils/driverUtils";
 import PositionBadge from "./PositionBadge";
+import FastestLap from "./FastestLap";
 import type { ViewType } from "./types";
 
 export default function DesktopResultRow({
@@ -88,6 +89,9 @@ export default function DesktopResultRow({
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-sm">{result.time || "-"}</span>
             </div>
+            {result.fastestLap && (
+              <FastestLap time={result.fastestLap} />
+            )}
           </td>
           <td className="px-4 py-4 text-center text-sm font-semibold text-muted">
             {result.laps}

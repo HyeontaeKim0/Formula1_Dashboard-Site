@@ -2,6 +2,7 @@ import type { DriverResult } from "@/lib/types/types";
 import { getDriverHeadshotUrl } from "@/lib/utils/driverUtils";
 import DriverInfo from "./DriverInfo";
 import PositionBadge from "./PositionBadge";
+import FastestLap from "./FastestLap";
 import type { ViewType } from "./types";
 
 function TimeStat({ label, value }: { label: string; value: string }) {
@@ -84,8 +85,9 @@ export default function MobileResultCard({
 
       {(view === "race" || view === "sprint") && (
         <div className="mt-2 px-4 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs text-muted">
+          <div className="text-xs text-muted">
             <span className="font-mono font-medium">{result.time || "-"}</span>
+            {result.fastestLap && <FastestLap time={result.fastestLap} />}
           </div>
           <span className="text-xs font-semibold text-muted">
             {result.laps}랩

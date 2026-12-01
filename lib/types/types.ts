@@ -42,6 +42,7 @@ export interface DriverResult {
   time: string;
   laps: number;
   points: number;
+  fastestLap?: string;
   highlight?: string;
   teamColor?: string;
 }

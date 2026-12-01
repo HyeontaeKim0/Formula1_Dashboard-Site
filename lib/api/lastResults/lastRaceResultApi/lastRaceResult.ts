@@ -22,6 +22,7 @@ interface JolpicaRaceResults {
         Driver: JolpicaDriver;
         Constructor: JolpicaConstructor;
         Time?: { time: string };
+        FastestLap?: { rank?: string; Time?: { time: string } };
       }[];
     }[];
   };
@@ -37,6 +38,7 @@ export interface LastRaceResultResponse {
       points: number;
       laps: number;
       time: string;
+      fastestLap?: string; // 이 레이스의 패스티스트 랩을 기록한 선수에게만 있음
       driver: ReturnType<typeof toLegacyDriver>;
       team: ReturnType<typeof toLegacyTeam>;
     }[];
@@ -64,6 +66,9 @@ export async function fetchLastRaceResult(
         points: Number(r.points),
         laps: Number(r.laps),
         time: r.Time?.time ?? "",
+        // rank "1"이 레이스 전체에서 가장 빠른 랩
+        fastestLap:
+          r.FastestLap?.rank === "1" ? r.FastestLap.Time?.time : undefined,
         driver: toLegacyDriver(r.Driver),
         team: toLegacyTeam(r.Constructor),
       })),
