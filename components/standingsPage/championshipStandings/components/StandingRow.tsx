@@ -1,6 +1,7 @@
 import {
   getConstructorTeamColor,
   getConstructorTeamLogoUrl,
+  getConstructorTeamName,
 } from "@/lib/utils/driverUtils";
 
 interface StandingItem {
@@ -49,7 +50,7 @@ export default function StandingRow({
           {standing.primaryName}
         </div>
         <div className="truncate text-xs text-muted sm:text-sm">
-          {displayTeam}
+          {getConstructorTeamName(displayTeam)}
         </div>
       </div>
       <div className="shrink-0 text-right">
