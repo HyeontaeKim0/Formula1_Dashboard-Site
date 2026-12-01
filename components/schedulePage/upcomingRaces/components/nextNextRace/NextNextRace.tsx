@@ -23,8 +23,6 @@ export default function NextNextRace({
     (race) => race.raceId === nextRound,
   );
 
-  console.log("nextRace", nextRace);
-
   return (
     <div className="relative h-full min-h-[200px] w-full overflow-hidden">
       {/* 백그라운드를 이미지로 채우기 위에 전체 투명도 50% 검은 배경 씌우기 */}
