@@ -24,7 +24,7 @@ export default function StandingRow({
   return (
     // 10개만 보여주고 더보기 버튼 누르면 나머지 11개도 보여줌
     <div
-      className="flex items-center gap-3 border-b border-rule py-2 mx-4 sm:mx-5 transition-colors duration-200 hover:bg-white sm:gap-5"
+      className="flex items-center gap-3 border-b border-rule py-3 mx-4 sm:mx-5 transition-colors duration-200 hover:bg-white sm:gap-5"
       onMouseEnter={() => onHover(standing.position)}
       onMouseLeave={() => onHover(null)}
     >
@@ -54,7 +54,7 @@ export default function StandingRow({
       </div>
       <div className="shrink-0 text-right">
         <div className="flex items-baseline justify-end gap-1">
-          <span className="font-display text-2xl font-bold leading-none [font-stretch:125%] text-asphalt sm:text-3xl">
+          <span className="font-display text-2xl font-bold leading-none [font-stretch:125%] text-asphalt sm:text-2xl">
             {standing.points}
           </span>
           <span className="text-xs font-semibold text-muted">P</span>

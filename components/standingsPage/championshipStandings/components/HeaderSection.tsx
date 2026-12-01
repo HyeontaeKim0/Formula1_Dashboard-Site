@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 type View = "drivers" | "constructors";
 
 const tabs: { id: View; label: string }[] = [
@@ -13,17 +14,36 @@ export default function HeaderSection({
   setView: (view: View) => void;
 }) {
   return (
-    <div className="mb-4 flex items-center min-w-0 flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mb-4 flex items-center justify-between">
       <div className="min-w-0">
         <h2 className="text-xl font-bold text-asphalt sm:text-2xl">
           챔피언십 순위
         </h2>
         <p className="mt-1 text-sm text-muted">2026 시즌</p>
       </div>
+      <div className="relative  min-w-0 md:hidden">
+        <select
+          value={view}
+          onChange={(e) => setView(e.target.value as View)}
+          aria-label="순위 유형"
+          className="w-full appearance-none border border-rule bg-white px-4 py-3 pr-10 text-sm font-semibold text-asphalt focus:border-asphalt focus:outline-none"
+        >
+          {tabs.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+          size={18}
+          aria-hidden
+        />
+      </div>
       <div
         role="tablist"
         aria-label="순위 유형"
-        className="flex gap-6 border-b border-rule "
+        className="hidden w-auto min-w-0 gap-6 border-b border-rule md:flex md:flex-nowrap"
       >
         {tabs.map((tab) => {
           const isActive = view === tab.id;
