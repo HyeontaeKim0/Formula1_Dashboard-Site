@@ -14,9 +14,11 @@ interface StandingItem {
 }
 export default function StandingRow({
   standing,
+  podiums,
   onHover,
 }: {
   standing: StandingItem;
+  podiums?: number;
   onHover: (position: number | null) => void;
 }) {
   const displayTeam =
@@ -60,7 +62,9 @@ export default function StandingRow({
           </span>
           <span className="text-xs font-semibold text-muted">P</span>
         </div>
-        <div className="mt-2 text-xs text-muted">{standing.wins}승</div>
+        <div className="mt-2 text-xs text-muted">
+          {standing.wins}승{podiums !== undefined && ` / ${podiums}포디움 `}
+        </div>
       </div>
     </div>
   );

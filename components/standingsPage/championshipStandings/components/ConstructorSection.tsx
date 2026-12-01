@@ -5,6 +5,10 @@ import type { DriverChampion } from "@/lib/api/currentDriverChampion/CurrentDriv
 import { useState, useEffect } from "react";
 import StandingRow from "./StandingRow";
 import {
+  getSeasonPodiums,
+  type SeasonPodiums,
+} from "@/lib/api/seasonPodiums/seasonPodiums";
+import {
   getConstructorTeamName,
   getDriverChampionName,
 } from "@/lib/utils/driverUtils";
@@ -23,6 +27,7 @@ interface ConstructorSectionProps {
 }
 
 interface StandingItem {
+  id: string; // driverId 또는 constructorId (포디움 횟수를 찾을 때 사용)
   position: number;
   primaryName: string;
   team: string;
@@ -72,6 +77,7 @@ export default function ConstructorSection({
   );
   const [isLoading, setIsLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
+  const [podiums, setPodiums] = useState<SeasonPodiums | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -99,8 +105,14 @@ export default function ConstructorSection({
     fetchStandings();
   }, []);
 
+  // 순위 표가 포디움을 기다리지 않게 따로 불러온다
+  useEffect(() => {
+    getSeasonPodiums().then(setPodiums);
+  }, []);
+
   const constructorStandingData: StandingItem[] = constructorStandings.map(
     (standing) => ({
+      id: standing.teamId,
       position: standing.position,
       primaryName: getConstructorTeamName(standing.team.teamName),
       team: standing.team.teamName,
@@ -112,6 +124,7 @@ export default function ConstructorSection({
 
   const driverStandingData: StandingItem[] = driverChampion
     ? driverChampion.map((standing) => ({
+        id: standing.driverId,
         position: standing.position,
         primaryName: getDriverChampionName(standing.driver.shortName),
         team: standing.team.teamName,
@@ -165,6 +178,10 @@ export default function ConstructorSection({
             <StandingRow
               key={`${view}-${standing.position}`}
               standing={standing}
+              // 불러오기 전이거나 실패하면 undefined. 받은 목록에 없으면 0회
+              podiums={
+                podiums ? (podiums[view].get(standing.id) ?? 0) : undefined
+              }
               onHover={setHoveredPosition}
             />
           ))}
