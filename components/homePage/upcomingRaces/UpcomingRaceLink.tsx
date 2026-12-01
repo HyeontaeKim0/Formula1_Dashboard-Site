@@ -4,10 +4,11 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
-  getNextRaces,
-  type NextRacesResponse,
+  getSeasonSchedule,
   type Schedule,
+  type SeasonScheduleResponse,
 } from "@/lib/api/nextRacesApi/nextRacesApi";
+import { findNextRace } from "@/lib/utils/scheduleUtils";
 import { getCountryFlagUrl } from "@/lib/utils/driverUtils";
 
 const MONTHS = [
@@ -66,8 +67,7 @@ function formatRaceDateRange(
   return `${startDay} - ${endDay} ${month}`;
 }
 
-function formatRound(round?: number) {
-  if (!round) return "R--";
+function formatRound(round: number) {
   return `R${String(round).padStart(2, "0")}`;
 }
 
@@ -79,27 +79,28 @@ function getCircuitDisplayName(circuitName?: string, city?: string) {
 }
 
 export default function UpcomingRaceLink() {
-  const [raceData, setRaceData] = useState<NextRacesResponse | null>(null);
+  const [season, setSeason] = useState<SeasonScheduleResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUpcomingRace = async () => {
+    const fetchSchedule = async () => {
       try {
-        const data = await getNextRaces();
-        setRaceData(data);
+        setSeason(await getSeasonSchedule());
       } catch {
-        setRaceData(null);
+        setSeason(null);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchUpcomingRace();
+    fetchSchedule();
   }, []);
 
-  const race = raceData?.race?.[0];
+  // 다음 레이스는 일정 페이지와 같은 기준으로 고른다
+  const race = season ? findNextRace(season.races) : undefined;
+  // 일정은 받았는데 다음 레이스가 없으면 시즌 종료 (조회 실패와 구분)
+  const isSeasonOver = season !== null && !race;
   const circuit = race?.circuit;
-  const roundLabel = formatRound(raceData?.round);
   const dateRange = formatRaceDateRange(
     race?.schedule as Schedule & { race?: { date?: string } },
   );
@@ -125,14 +126,12 @@ export default function UpcomingRaceLink() {
           </div>
         ) : (
           <>
-            <div className="mb-1 flex items-center gap-3 text-sm text-muted">
-              <span>{roundLabel}</span>
-              {dateRange && (
-                <>
-                  <span>{dateRange}</span>
-                </>
-              )}
-            </div>
+            {race && (
+              <div className="mb-1 flex items-center gap-3 text-sm text-muted">
+                <span>{formatRound(Number(race.raceId))}</span>
+                {dateRange && <span>{dateRange}</span>}
+              </div>
+            )}
 
             <div className="flex min-w-0 items-center gap-2.5">
               {flagUrl && (
@@ -146,7 +145,11 @@ export default function UpcomingRaceLink() {
               )}
               <div className="flex min-w-0 items-center gap-1">
                 <span className="truncate font-display text-xl font-semibold leading-tight text-asphalt sm:text-2xl">
-                  {race ? circuitLabel : "전체 일정 보기"}
+                  {race
+                    ? circuitLabel
+                    : isSeasonOver
+                      ? `${season.season} 시즌이 종료되었습니다`
+                      : "전체 일정 보기"}
                 </span>
                 <ChevronRight
                   className="shrink-0 text-asphalt transition-transform duration-300 group-hover:translate-x-0.5"
