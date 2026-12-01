@@ -3,13 +3,14 @@ import { getCurrentDriverChampion } from "@/lib/api/currentDriverChampion/Curren
 import type { ConstructorsChampionshipResponse } from "@/lib/api/currentCustrutor/CurrentConstrutor";
 import type { DriverChampion } from "@/lib/api/currentDriverChampion/CurrentDriverChampion";
 import { useState, useEffect } from "react";
+import StandingRow from "./StandingRow";
 import {
   getConstructorTeamName,
-  getConstructorTeamColor,
-  getConstructorTeamLogoUrl,
   getDriverChampionName,
 } from "@/lib/utils/driverUtils";
 import NotFound from "@/components/common/notFound/NotFound";
+
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface ConstructorSectionProps {
   view: "drivers" | "constructors";
@@ -26,57 +27,33 @@ interface StandingItem {
   points: number;
   wins: number;
 }
-
-function StandingRow({
-  standing,
-  onHover,
+function MoreStandingsButton({
+  showAll,
+  hiddenCount,
+  onToggle,
 }: {
-  standing: StandingItem;
-  onHover: (position: number | null) => void;
+  showAll: boolean;
+  hiddenCount: number;
+  onToggle: () => void;
 }) {
-  const displayTeam =
-    standing.team === "Sauber F1 Team" ? "Audi Revolut F1 Team" : standing.team;
-
   return (
-    <div
-      className="flex items-center gap-3 border-b border-rule py-3 mx-4 sm:mx-10 transition-colors duration-200 hover:bg-white sm:gap-5 sm:py-4"
-      onMouseEnter={() => onHover(standing.position)}
-      onMouseLeave={() => onHover(null)}
+    <button
+      type="button"
+      onClick={onToggle}
+      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt"
     >
-      <span
-        className={`w-9 shrink-0 font-display text-2xl font-bold leading-none [font-stretch:125%] sm:w-14 sm:text-3xl ${
-          standing.position <= 3 ? "text-asphalt" : "text-muted"
-        }`}
-      >
-        {standing.position}
-      </span>
-      <div
-        className="h-10 w-1 shrink-0 sm:h-12"
-        style={{ backgroundColor: getConstructorTeamColor(standing.teamKey) }}
-      />
-      <img
-        src={getConstructorTeamLogoUrl(standing.teamKey)}
-        alt=""
-        className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold text-asphalt sm:text-base">
-          {standing.primaryName}
-        </div>
-        <div className="truncate text-xs text-muted sm:text-sm">
-          {displayTeam}
-        </div>
-      </div>
-      <div className="shrink-0 text-right">
-        <div className="flex items-baseline justify-end gap-1">
-          <span className="font-display text-2xl font-bold leading-none [font-stretch:125%] text-asphalt sm:text-3xl">
-            {standing.points}
-          </span>
-          <span className="text-xs font-semibold text-muted">P</span>
-        </div>
-        <div className="mt-5 text-xs text-muted">{standing.wins}승</div>
-      </div>
-    </div>
+      {showAll ? (
+        <>
+          <ChevronUp size={16} />
+          접기
+        </>
+      ) : (
+        <>
+          <ChevronDown size={16} />
+          전체 결과 보기 ({hiddenCount}명 더)
+        </>
+      )}
+    </button>
   );
 }
 
@@ -91,6 +68,11 @@ export default function ConstructorSection({
     null,
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    setShowAll(false);
+  }, [view]);
 
   useEffect(() => {
     const fetchStandings = async () => {
@@ -135,27 +117,60 @@ export default function ConstructorSection({
       }))
     : [];
 
+  // primaryName이 츠노다 유키, 에스테반 오콘, 비어있는 경우 제거
   const currentData =
     view === "constructors" ? constructorStandingData : driverStandingData;
+  const filteredData = currentData.filter(
+    (standing) =>
+      standing.primaryName !== "유키 츠노다" &&
+      standing.primaryName !== "에스테반 오콘" &&
+      standing.primaryName !== "",
+  );
+
+  // 제거 후 position 재정렬
+  const reorderedData = filteredData.map((standing, index) => ({
+    ...standing,
+    position: index + 1,
+  }));
+
+  const visibleResults = showAll
+    ? reorderedData
+    : view === "constructors"
+      ? reorderedData.slice(0, 11)
+      : reorderedData.slice(0, 10);
+  const hasMore = !isLoading && reorderedData.length > 10;
+  const hiddenCount = reorderedData.length - 10;
+  const toggleShowAll = () => setShowAll((prev) => !prev);
 
   return (
-    <div className="relative min-w-0 border-t border-rule">
+    <div className="relative min-w-0 border-t border-rule mt-[80px]">
       {isLoading ? (
         <NotFound text="순위 데이터 로딩 중..." type="loading" />
-      ) : currentData.length === 0 ? (
+      ) : visibleResults.length === 0 ? (
         <NotFound
           text="순위 데이터를 불러오지 못했거나 아직 없어요. 잠시 후 다시 시도해주세요."
           type="notFound"
         />
       ) : (
         <div>
-          {currentData.map((standing) => (
+          {visibleResults.map((standing) => (
             <StandingRow
               key={`${view}-${standing.position}`}
               standing={standing}
               onHover={setHoveredPosition}
             />
           ))}
+          {view !== "constructors" && (
+            <>
+              {hasMore && (
+                <MoreStandingsButton
+                  showAll={showAll}
+                  hiddenCount={hiddenCount}
+                  onToggle={toggleShowAll}
+                />
+              )}
+            </>
+          )}
         </div>
       )}
     </div>

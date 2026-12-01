@@ -13,7 +13,7 @@ export default function HeaderSection({
   setView: (view: View) => void;
 }) {
   return (
-    <div className="mb-4 flex min-w-0 flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mb-4 flex items-center min-w-0 flex-col gap-4 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <h2 className="text-xl font-bold text-asphalt sm:text-2xl">
           챔피언십 순위
@@ -23,7 +23,7 @@ export default function HeaderSection({
       <div
         role="tablist"
         aria-label="순위 유형"
-        className="flex gap-6 border-b border-rule"
+        className="flex gap-6 border-b border-rule "
       >
         {tabs.map((tab) => {
           const isActive = view === tab.id;

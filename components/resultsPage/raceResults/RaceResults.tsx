@@ -48,9 +48,7 @@ export default function RaceResults({
   );
   const [sprintResult, setSprintResult] = useState<any | null>(null);
   const [qualifyingResult, setQualifyingResult] = useState<any | null>(null);
-  const [qualifyTimes, setQualifyTimes] = useState(
-    new Map<number, string[]>(),
-  );
+  const [qualifyTimes, setQualifyTimes] = useState(new Map<number, string[]>());
   const [view, setView] = useState<
     "practice" | "sprint" | "qualifying" | "race"
   >("race");
@@ -134,11 +132,17 @@ export default function RaceResults({
         driverNumber: result.driver?.number || "",
         team: getTeamName(result.driver?.number) || "",
         time:
-          result.q1 || qualifyTimes.get(Number(result.driver?.number))?.[0] || "",
+          result.q1 ||
+          qualifyTimes.get(Number(result.driver?.number))?.[0] ||
+          "",
         time2:
-          result.q2 || qualifyTimes.get(Number(result.driver?.number))?.[1] || "",
+          result.q2 ||
+          qualifyTimes.get(Number(result.driver?.number))?.[1] ||
+          "",
         time3:
-          result.q3 || qualifyTimes.get(Number(result.driver?.number))?.[2] || "",
+          result.q3 ||
+          qualifyTimes.get(Number(result.driver?.number))?.[2] ||
+          "",
         laps: result.laps || result.numberOfLaps || lastRaceResult?.laps || 0,
         points: result.points || 0,
         teamColor: getTeamColor(result.driver?.number) || "",
