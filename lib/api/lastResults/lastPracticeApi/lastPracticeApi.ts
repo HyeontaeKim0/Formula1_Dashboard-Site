@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 const OPENF1_BASE_URL = "https://api.openf1.org/v1";
 
 interface OpenF1Session {
@@ -38,17 +40,20 @@ type LastPracticeResult = {
   races: Record<PracticeKey, PracticeResultItem[]>;
 };
 
-async function getJson<T>(path: string, retries = 1): Promise<T> {
-  const response = await fetch(`${OPENF1_BASE_URL}/${path}`);
-  // 호출 제한(429)이면 retry-after만큼 기다렸다가 한 번 더 시도
+async function getJson<T>(path: string, retries = 3): Promise<T> {
+  const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
+    next: { revalidate: 3600 },
+  });
+  // 호출 제한(429)이면 기다렸다가 다시 시도(재시도마다 대기를 늘림). 빌드가 여러 페이지를 동시에 만들 때도 걸린다
   if (response.status === 429 && retries > 0) {
-    const wait = Number(response.headers.get("retry-after")) || 1;
+    const wait =
+      (Number(response.headers.get("retry-after")) || 1) * (4 - retries);
     await new Promise((resolve) => setTimeout(resolve, wait * 1000));
     return getJson<T>(path, retries - 1);
   }
   if (!response.ok) {
     throw new Error(
-      `OpenF1 request failed (${path}): ${response.status} ${response.statusText}`
+      `OpenF1 request failed (${path}): ${response.status} ${response.statusText}`,
     );
   }
   return response.json();
@@ -62,54 +67,45 @@ interface WeekendData {
 }
 
 // FP1·FP2·FP3가 같은 주말 데이터를 쓰므로 한 번만 불러서 공유한다.
-// (OpenF1 호출 제한 대응: 세션 수와 상관없이 총 3번 호출. 실패하면 캐시를 비워 재시도)
-let weekendPromise: Promise<WeekendData | null> | null = null;
-
+// (OpenF1 호출 제한 대응: 세션 수와 상관없이 총 3번 호출)
+// 서버에서는 모듈 변수에 저장하면 프로세스가 사는 동안 옛 주말 데이터가 남으므로, 요청 단위로만 공유하는 cache()를 쓴다.
 // FP1이 이미 시작한 가장 최근 주말
-function loadWeekend(): Promise<WeekendData | null> {
-  if (!weekendPromise) {
-    weekendPromise = (async () => {
-      const year = new Date().getFullYear();
-      const sessions = await getJson<OpenF1Session[]>(`sessions?year=${year}`);
+const loadWeekend = cache(async (): Promise<WeekendData | null> => {
+  const year = new Date().getFullYear();
+  const sessions = await getJson<OpenF1Session[]>(`sessions?year=${year}`);
 
-      const now = Date.now();
-      const latestFp1 = sessions
-        .filter(
-          (s) =>
-            s.session_name === "Practice 1" &&
-            new Date(s.date_start).getTime() <= now
-        )
-        .sort((a, b) => a.date_start.localeCompare(b.date_start))
-        .at(-1);
-      if (!latestFp1) return null;
+  const now = Date.now();
+  const latestFp1 = sessions
+    .filter(
+      (s) =>
+        s.session_name === "Practice 1" &&
+        new Date(s.date_start).getTime() <= now,
+    )
+    .sort((a, b) => a.date_start.localeCompare(b.date_start))
+    .at(-1);
+  if (!latestFp1) return null;
 
-      const sessionKeyByName = new Map(
-        sessions
-          .filter((s) => s.meeting_key === latestFp1.meeting_key)
-          .map((s) => [s.session_name, s.session_key])
-      );
-      const [results, drivers] = await Promise.all([
-        getJson<OpenF1PracticeResult[]>(
-          `session_result?meeting_key=${latestFp1.meeting_key}`
-        ),
-        getJson<OpenF1PracticeDriver[]>(
-          `drivers?session_key=${latestFp1.session_key}`
-        ),
-      ]);
+  const sessionKeyByName = new Map(
+    sessions
+      .filter((s) => s.meeting_key === latestFp1.meeting_key)
+      .map((s) => [s.session_name, s.session_key]),
+  );
+  const [results, drivers] = await Promise.all([
+    getJson<OpenF1PracticeResult[]>(
+      `session_result?meeting_key=${latestFp1.meeting_key}`,
+    ),
+    getJson<OpenF1PracticeDriver[]>(
+      `drivers?session_key=${latestFp1.session_key}`,
+    ),
+  ]);
 
-      return {
-        meetingKey: latestFp1.meeting_key,
-        sessionKeyByName,
-        results,
-        acronyms: new Map(drivers.map((d) => [d.driver_number, d.name_acronym])),
-      };
-    })().catch((error) => {
-      weekendPromise = null;
-      throw error;
-    });
-  }
-  return weekendPromise;
-}
+  return {
+    meetingKey: latestFp1.meeting_key,
+    sessionKeyByName,
+    results,
+    acronyms: new Map(drivers.map((d) => [d.driver_number, d.name_acronym])),
+  };
+});
 
 // 71.717 → "1:11.717"
 function formatLapTime(seconds?: OpenF1PracticeResult["duration"]): string {
@@ -121,7 +117,7 @@ function formatLapTime(seconds?: OpenF1PracticeResult["duration"]): string {
 
 // 오류를 던지는 버전: 주말·세션이 없으면(스프린트 주말의 FP2·FP3 등) 오류가 아니라 null
 async function fetchLastPracticeResult(
-  practiceNumber: 1 | 2 | 3
+  practiceNumber: 1 | 2 | 3,
 ): Promise<LastPracticeResult | null> {
   const weekend = await loadWeekend();
   if (!weekend) return null;
@@ -156,12 +152,15 @@ async function fetchLastPracticeResult(
 
 // 에러를 null로 바꾸는 안전판: 기존 호출처용
 async function getLastPracticeResult(
-  practiceNumber: 1 | 2 | 3
+  practiceNumber: 1 | 2 | 3,
 ): Promise<LastPracticeResult | null> {
   try {
     return await fetchLastPracticeResult(practiceNumber);
   } catch (error) {
-    console.error(`Error fetching last practice ${practiceNumber} result:`, error);
+    console.error(
+      `Error fetching last practice ${practiceNumber} result:`,
+      error,
+    );
     return null;
   }
 }
@@ -179,7 +178,7 @@ export async function getWeekendQualifyTimes(): Promise<Map<number, string[]>> {
         .map((r) => [
           r.driver_number,
           Array.isArray(r.duration) ? r.duration.map(formatLapTime) : [],
-        ])
+        ]),
     );
   } catch (error) {
     console.error("Error fetching qualify times:", error);
