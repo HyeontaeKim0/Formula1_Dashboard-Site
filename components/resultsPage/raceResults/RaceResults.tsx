@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getLastRaceResult } from "@/lib/api/lastResults/lastRaceResultApi/lastRaceResult";
-import { getLastQualifyResult } from "@/lib/api/lastResults/lastQualifyApi/lastQualifyApi";
-import { getLastSprintRaceResult } from "@/lib/api/lastResults/lastSprintApi/LastSprintApi";
+import { fetchLastRaceResult } from "@/lib/api/lastResults/lastRaceResultApi/lastRaceResult";
+import { fetchLastQualifyResult } from "@/lib/api/lastResults/lastQualifyApi/lastQualifyApi";
+import { fetchLastSprintRaceResult } from "@/lib/api/lastResults/lastSprintApi/LastSprintApi";
 import {
-  getLastPractice1Result,
-  getLastPractice2Result,
-  getLastPractice3Result,
+  fetchLastPractice1Result,
+  fetchLastPractice2Result,
+  fetchLastPractice3Result,
   getWeekendQualifyTimes,
 } from "@/lib/api/lastResults/lastPracticeApi/lastPracticeApi";
 import type { DriverResult, PodiumDriver } from "@/lib/types/types";
@@ -27,6 +27,25 @@ import { findCurrentWeekend } from "@/lib/utils/scheduleUtils";
 
 import DataTable from "./components/DataTable";
 import PodiumStage from "../podiumSection/components/PodiumStage";
+
+type ViewKey = "practice" | "sprint" | "qualifying" | "race";
+
+const NO_FAILURE: Record<ViewKey, boolean> = {
+  practice: false,
+  sprint: false,
+  qualifying: false,
+  race: false,
+};
+
+// 오류를 던지는 조회를 { data, failed }로 바꾼다. 실패(failed)와 "세션 없음"(data가 null)을 구분하기 위함
+async function settle<T>(request: Promise<T>) {
+  try {
+    return { data: await request, failed: false };
+  } catch (error) {
+    console.error("Error fetching race results:", error);
+    return { data: null as T | null, failed: true };
+  }
+}
 
 export default function RaceResults({
   showPodium = false,
@@ -49,9 +68,8 @@ export default function RaceResults({
   const [sprintResult, setSprintResult] = useState<any | null>(null);
   const [qualifyingResult, setQualifyingResult] = useState<any | null>(null);
   const [qualifyTimes, setQualifyTimes] = useState(new Map<number, string[]>());
-  const [view, setView] = useState<
-    "practice" | "sprint" | "qualifying" | "race"
-  >("race");
+  const [failed, setFailed] = useState<Record<ViewKey, boolean>>(NO_FAILURE);
+  const [view, setView] = useState<ViewKey>("race");
 
   useEffect(() => {
     const fetchAllResults = async () => {
@@ -63,29 +81,48 @@ export default function RaceResults({
         setWeekend(currentWeekend);
 
         const [race, practice1, sprint, qualify] = await Promise.all([
-          getLastRaceResult(round),
-          getLastPractice1Result(),
-          getLastSprintRaceResult(round),
-          getLastQualifyResult(round),
+          settle(fetchLastRaceResult(round)),
+          settle(fetchLastPractice1Result()),
+          settle(fetchLastSprintRaceResult(round)),
+          settle(fetchLastQualifyResult(round)),
         ]);
 
-        setLastRaceResult(race);
-        setFreePractice1Result(practice1);
-        setSprintResult(sprint);
-        setQualifyingResult(qualify);
+        setLastRaceResult(race.data);
+        setFreePractice1Result(practice1.data);
+        setSprintResult(sprint.data);
+        setQualifyingResult(qualify.data);
         setQualifyTimes(await getWeekendQualifyTimes());
 
-        if (!sprint) {
+        // 스프린트 조회가 실패해도 FP2·FP3는 시도한다(스프린트 주말이면 세션이 없어 null)
+        let practiceFailed = practice1.failed;
+        if (!sprint.data) {
           const [practice2, practice3] = await Promise.all([
-            getLastPractice2Result(),
-            getLastPractice3Result(),
+            settle(fetchLastPractice2Result()),
+            settle(fetchLastPractice3Result()),
           ]);
-          setFreePractice2Result(practice2);
-          setFreePractice3Result(practice3);
+          setFreePractice2Result(practice2.data);
+          setFreePractice3Result(practice3.data);
+          practiceFailed ||= practice2.failed || practice3.failed;
         } else {
           setFreePractice2Result(null);
           setFreePractice3Result(null);
         }
+
+        setFailed({
+          race: race.failed,
+          qualifying: qualify.failed,
+          sprint: sprint.failed,
+          practice: practiceFailed,
+        });
+      } catch (error) {
+        // 일정 조회 실패: 라운드를 정할 수 없어 모든 탭이 실패
+        console.error("Error fetching race results:", error);
+        setFailed({
+          race: true,
+          qualifying: true,
+          sprint: true,
+          practice: true,
+        });
       } finally {
         setIsLoading(false);
       }
@@ -297,6 +334,7 @@ export default function RaceResults({
             hoveredRow={hoveredRow}
             view={view}
             isLoading={isLoading}
+            failed={failed[view]}
           />
         </div>
       </div>

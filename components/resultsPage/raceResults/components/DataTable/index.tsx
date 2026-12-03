@@ -59,12 +59,14 @@ export default function DataTable({
   hoveredRow,
   view,
   isLoading,
+  failed = false,
 }: {
   raceResults: DriverResult[];
   view: ViewType;
   setHoveredRow: (row: number | null) => void;
   hoveredRow: number | null;
   isLoading: boolean;
+  failed?: boolean;
 }) {
   const headers = getTableHeaders(view);
   const [showAll, setShowAll] = useState(false);
@@ -89,7 +91,7 @@ export default function DataTable({
       {/* 모바일: 카드 리스트 (Top 10 + 더 보기) */}
       <div className="md:hidden">
         {isLoading || raceResults.length === 0 ? (
-          <EmptyOrLoading isLoading={isLoading} mobile />
+          <EmptyOrLoading isLoading={isLoading} failed={failed} mobile />
         ) : (
           <>
             <div>
@@ -146,7 +148,11 @@ export default function DataTable({
           </thead>
           <tbody>
             {isLoading || raceResults.length === 0 ? (
-              <EmptyOrLoading isLoading={isLoading} colSpan={headers.length} />
+              <EmptyOrLoading
+                isLoading={isLoading}
+                failed={failed}
+                colSpan={headers.length}
+              />
             ) : (
               visibleResults.map((result, index) => (
                 <DesktopResultRow

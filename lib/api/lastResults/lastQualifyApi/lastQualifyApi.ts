@@ -40,31 +40,39 @@ interface LastQualifyResult {
   races: { qualyResults: QualifyResultItem[] };
 }
 
+// 오류를 던지는 버전: 세션이 아직 없으면(Races가 빈 배열) 오류가 아니라 null
+export async function fetchLastQualifyResult(
+  round = "last"
+): Promise<LastQualifyResult | null> {
+  const data = await fetchJolpica<JolpicaQualifying>(
+    `current/${round}/qualifying.json`
+  );
+  const race = data.RaceTable.Races[0];
+  if (!race) return null;
+
+  const qualyResults = race.QualifyingResults.map((r) => ({
+    gridPosition: Number(r.position),
+    q1: r.Q1 ?? "",
+    q2: r.Q2 ?? "",
+    q3: r.Q3 ?? "",
+    driver: toLegacyDriver(r.Driver),
+    team: toLegacyTeam(r.Constructor),
+  }));
+
+  return {
+    raceId: `${race.round}`,
+    raceName: race.raceName,
+    qualyResults,
+    races: { qualyResults },
+  };
+}
+
+// 에러를 null로 바꾸는 안전판: 기존 호출처용
 export async function getLastQualifyResult(
   round = "last"
 ): Promise<LastQualifyResult | null> {
   try {
-    const data = await fetchJolpica<JolpicaQualifying>(
-      `current/${round}/qualifying.json`
-    );
-    const race = data.RaceTable.Races[0];
-    if (!race) return null;
-
-    const qualyResults = race.QualifyingResults.map((r) => ({
-      gridPosition: Number(r.position),
-      q1: r.Q1 ?? "",
-      q2: r.Q2 ?? "",
-      q3: r.Q3 ?? "",
-      driver: toLegacyDriver(r.Driver),
-      team: toLegacyTeam(r.Constructor),
-    }));
-
-    return {
-      raceId: `${race.round}`,
-      raceName: race.raceName,
-      qualyResults,
-      races: { qualyResults },
-    };
+    return await fetchLastQualifyResult(round);
   } catch (error) {
     console.error("Error fetching last qualify result:", error);
     return null;

@@ -119,41 +119,47 @@ function formatLapTime(seconds?: OpenF1PracticeResult["duration"]): string {
   return `${minutes}:${rest}`;
 }
 
+// 오류를 던지는 버전: 주말·세션이 없으면(스프린트 주말의 FP2·FP3 등) 오류가 아니라 null
+async function fetchLastPracticeResult(
+  practiceNumber: 1 | 2 | 3
+): Promise<LastPracticeResult | null> {
+  const weekend = await loadWeekend();
+  if (!weekend) return null;
+
+  const sessionKey = weekend.sessionKeyByName.get(`Practice ${practiceNumber}`);
+  // 스프린트 주말은 FP2·FP3가 없음
+  if (sessionKey === undefined) return null;
+
+  const key = `fp${practiceNumber}Results` as PracticeKey;
+  const items: PracticeResultItem[] = weekend.results
+    .filter((r) => r.session_key === sessionKey)
+    .map((r) => {
+      const code =
+        weekend.acronyms.get(r.driver_number) ?? String(r.driver_number);
+      return {
+        gridPosition: r.position,
+        time: formatLapTime(r.duration),
+        driver: {
+          number: r.driver_number,
+          shortName: code,
+          code,
+          driverId: code,
+        },
+      };
+    });
+
+  return {
+    raceId: String(weekend.meetingKey),
+    races: { fp1Results: [], fp2Results: [], fp3Results: [], [key]: items },
+  };
+}
+
+// 에러를 null로 바꾸는 안전판: 기존 호출처용
 async function getLastPracticeResult(
   practiceNumber: 1 | 2 | 3
 ): Promise<LastPracticeResult | null> {
   try {
-    const weekend = await loadWeekend();
-    if (!weekend) return null;
-
-    const sessionKey = weekend.sessionKeyByName.get(
-      `Practice ${practiceNumber}`
-    );
-    // 스프린트 주말은 FP2·FP3가 없음
-    if (sessionKey === undefined) return null;
-
-    const key = `fp${practiceNumber}Results` as PracticeKey;
-    const items: PracticeResultItem[] = weekend.results
-      .filter((r) => r.session_key === sessionKey)
-      .map((r) => {
-        const code =
-          weekend.acronyms.get(r.driver_number) ?? String(r.driver_number);
-        return {
-          gridPosition: r.position,
-          time: formatLapTime(r.duration),
-          driver: {
-            number: r.driver_number,
-            shortName: code,
-            code,
-            driverId: code,
-          },
-        };
-      });
-
-    return {
-      raceId: String(weekend.meetingKey),
-      races: { fp1Results: [], fp2Results: [], fp3Results: [], [key]: items },
-    };
+    return await fetchLastPracticeResult(practiceNumber);
   } catch (error) {
     console.error(`Error fetching last practice ${practiceNumber} result:`, error);
     return null;
@@ -181,6 +187,9 @@ export async function getWeekendQualifyTimes(): Promise<Map<number, string[]>> {
   }
 }
 
+export const fetchLastPractice1Result = () => fetchLastPracticeResult(1);
+export const fetchLastPractice2Result = () => fetchLastPracticeResult(2);
+export const fetchLastPractice3Result = () => fetchLastPracticeResult(3);
 export const getLastPractice1Result = () => getLastPracticeResult(1);
 export const getLastPractice2Result = () => getLastPracticeResult(2);
 export const getLastPractice3Result = () => getLastPracticeResult(3);

@@ -2,15 +2,22 @@ import NotFound from "@/components/common/notFound/NotFound";
 
 export default function EmptyOrLoading({
   isLoading,
+  failed = false,
   colSpan,
   mobile = false,
 }: {
   isLoading: boolean;
+  failed?: boolean;
   colSpan?: number;
   mobile?: boolean;
 }) {
   const content = isLoading ? (
     <NotFound text="결과 데이터 로딩 중..." type="loading" />
+  ) : failed ? (
+    <NotFound
+      text="결과를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+      type="notFound"
+    />
   ) : (
     <NotFound
       text="경기 전이거나 없는 세션이에요. 데이터가 계속 안 보이면 잠시 후 다시 시도해주세요."

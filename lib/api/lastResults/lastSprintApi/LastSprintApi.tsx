@@ -38,29 +38,36 @@ interface LastSprintResult {
   };
 }
 
-// 스프린트가 없는 주말이면 null (RaceResults가 null일 때 FP2·FP3를 불러옴)
+// 오류를 던지는 버전: 스프린트가 없는 주말이면(Races가 빈 배열) 오류가 아니라 null
+export async function fetchLastSprintRaceResult(
+  round = "last"
+): Promise<LastSprintResult | null> {
+  const data = await fetchJolpica<JolpicaSprint>(`current/${round}/sprint.json`);
+  const race = data.RaceTable.Races[0];
+  if (!race) return null;
+
+  return {
+    raceId: `${race.round}`,
+    raceName: race.raceName,
+    races: {
+      sprintRaceResults: race.SprintResults.map((r) => ({
+        position: Number(r.position),
+        points: Number(r.points),
+        laps: Number(r.laps),
+        time: r.Time?.time ?? "",
+        driver: toLegacyDriver(r.Driver),
+        team: toLegacyTeam(r.Constructor),
+      })),
+    },
+  };
+}
+
+// 에러를 null로 바꾸는 안전판: 기존 호출처용
 export async function getLastSprintRaceResult(
   round = "last"
 ): Promise<LastSprintResult | null> {
   try {
-    const data = await fetchJolpica<JolpicaSprint>(`current/${round}/sprint.json`);
-    const race = data.RaceTable.Races[0];
-    if (!race) return null;
-
-    return {
-      raceId: `${race.round}`,
-      raceName: race.raceName,
-      races: {
-        sprintRaceResults: race.SprintResults.map((r) => ({
-          position: Number(r.position),
-          points: Number(r.points),
-          laps: Number(r.laps),
-          time: r.Time?.time ?? "",
-          driver: toLegacyDriver(r.Driver),
-          team: toLegacyTeam(r.Constructor),
-        })),
-      },
-    };
+    return await fetchLastSprintRaceResult(round);
   } catch (error) {
     console.error("Error fetching last sprint race result:", error);
     return null;
