@@ -455,3 +455,92 @@ TTFB는 밀리초 단위이고, 직전 `/driverChart`는 429가 섞인 값, 이�
 - 확인된 사실: 브라우저가 보낸 `api.jolpi.ca` 요청이 6건 → 4건으로 줄었다(`08cab79` → `ec9e34f`, 5회 모두 같은 값).
 - LCP는 `08cab79` 4162 ms → `ec9e34f` 7506 ms로 높게 나왔고 같은 커밋 재측정에서도 재현됐다(7581 ms). 그러나 LCP 구간 합계(약 0.5~0.9초)와 보고 값(약 7.5초)이 크게 달라, 이 값이 개선·악화를 나타낸다고 해석하지 않는다. **LCP 해석은 보류**하며 이력서 등에 이 수치를 쓰지 않는다.
 - 이후 홈의 나머지 섹션(`RaceResults`, `UpcomingRaceLink`) 서버 전환과 추가 측정은 하지 않고, 모바일 확인과 기능 추가 단계로 넘어간다.
+
+## baseline: 홈 서버 전환 전 (2026-12-03)
+
+`RaceResults`·`ChampionshipStandings`·`UpcomingRaceLink`를 서버 컴포넌트로 바꾸기 전 기준선. 새 디자인과 새 홈 배치 이후의 첫 측정이라 11월 기록과 직접 비교하지 않는다.
+
+### 측정 조건
+- 날짜: 2026-12-03
+- 커밋: `7cc65da` (코드는 `c508e7d`와 같고, 이후 커밋은 `CLAUDE.md` 기록뿐). 측정은 별도 `git worktree`(`HEAD`)에서 했고, `CLAUDE.md`의 미커밋 수정은 포함되지 않음
+- 빌드 모드: 프로덕션 (`next build` + `next start -p 3100`)
+- 캐시 상태: 새 worktree라 `.next/cache`가 비어 있음. 현재 홈은 클라이언트 렌더링이라 서버 캐시는 결과에 영향 없음
+- 반복 횟수: Lighthouse 5회, 실행 사이 15초 간격(Jolpica 호출 제한을 피하려는 것. 11월 측정에는 없던 조건)
+- 환경: macOS, Node v26.13.1, Lighthouse 13.7.0 (npx), headless Chrome. `formFactor` = mobile(기본값), `runWarnings` 없음. 스로틀링 세부 수치는 이번에 기록하지 않음
+
+### 빌드 크기
+
+| Route | Size | First Load JS |
+|---|---|---|
+| / | 4.13 kB | 126 kB |
+| /result | 183 B | 122 kB |
+| /schedule | 5.94 kB | 106 kB |
+| /standings | 5.1 kB | 112 kB |
+| First Load JS shared by all | | 87.3 kB |
+
+`/`, `/result`, `/schedule`, `/standings`는 정적(○), `/driverChart`와 `/news/[id]`는 동적(ƒ).
+
+### Lighthouse (`/`, Performance, mobile, 5회)
+
+| 실행 | Performance | FCP (ms) | LCP (ms) | TBT (ms) | CLS | Speed Index (ms) |
+|---|---|---|---|---|---|---|
+| 1 | 96 | 1208 | 2408 | 0 | 0.0885 | 1208 |
+| 2 | 96 | 1057 | 2407 | 0 | 0.0884 | 1057 |
+| 3 | 96 | 1206 | 2406 | 0 | 0.0884 | 1206 |
+| 4 | 96 | 1208 | 2408 | 0 | 0.0884 | 1208 |
+| 5 | 96 | 1057 | 2407 | 0 | 0.0884 | 1057 |
+| 중앙값 | 96 | 1206 | 2407 | 0 | 0.0884 | 1206 |
+
+### 네트워크 요청 (`network-requests` audit, 5회 동일)
+- 전체 80건: `localhost` 68, `api.jolpi.ca` 9, `api.openf1.org` 3. 외부 API 요청은 모두 브라우저가 보낸 것(12건). 전송 크기 합계 약 955 KB
+- 실행 1에서 `current/22/sprint.json`의 `statusCode`가 -1로 기록됨(원인 미확인). 나머지 외부 요청은 400 미만
+
+### 레이아웃 이동
+- CLS 0.0884는 `최근 레이스 순위`·`챔피언십 순위`를 담은 `div.flex`(높이 약 1275px)의 이동이 원인으로 기록됨(`layout-shifts`, 실행 2). 로딩 후 데이터가 들어오며 높이가 바뀌는 것으로 보이지만 이번에 직접 확인하지는 않음
+
+### 주석
+- LCP 구간 합계(실행 1~5: TTFB 3~5, resource load delay 6~37, duration 6~33, element render delay 63~79 ms, 합계 약 0.1~0.2초)와 LCP 값 약 2.4초가 크게 다르다. 11월에도 같은 불일치가 있었고 원인은 확인하지 못했다. 이 LCP 값으로 개선·악화를 해석하지 않고, 요청 수·CLS와 같이 본다
+- LCP 요소 자체는 이번에도 확인하지 못했다(`largest-contentful-paint-element` audit 없음). `lcp-discovery-insight`에는 "fetchpriority=high가 이미지 preload에 적용되지 않음"만 있음
+- Lighthouse 5회 간 편차는 이번에 매우 작다(LCP 2406~2408). 11월 기록(LCP 3.8~7.5초)과 달리 안정적이지만, 이유는 확인하지 않았다
+- 서버 로그에 오류 없음
+
+## after: 홈 서버 전환 — `ChampionshipStandings` (2026-12-03)
+
+`ChampionshipStandings`만 서버 컴포넌트로 바꾼 상태(`RaceResults`, `UpcomingRaceLink`는 아직 클라이언트). 기준선(위 "baseline: 홈 서버 전환 전")과 같은 조건·같은 방법으로 측정했다.
+
+### 측정 조건
+- 코드: `HEAD`(`7cc65da`) + 미커밋 변경(순위 서버 전환). 별도 `git worktree`에 `app`·`components`·`lib`를 복사해 프로덕션 빌드(`next build` + `next start -p 3100`), Lighthouse 13.7.0 mobile 5회, 실행 사이 15초 간격. 환경은 기준선과 같음
+- 빌드 중 정적 생성에서 Jolpica를 호출했고 빌드는 통과
+
+### 브라우저가 보낸 외부 API 요청 (Lighthouse `network-requests`, 5회 동일)
+
+| 항목 | 기준선 | 순위 전환 후 |
+|---|---|---|
+| `/` 전체 요청 | 80 | 75 |
+| `/` `api.jolpi.ca` | 9 | 4 |
+| `/` `api.openf1.org` | 3 | 3 |
+| `/standings` 외부 요청 (헤드리스 크롬 1회) | 5(코드상) | 0 |
+
+- 사라진 요청: 드라이버·컨스트럭터 순위 2건, 포디움 `results/{1,2,3}.json` 3건. 남은 Jolpica 4건은 `current.json`, 레이스·스프린트·퀄리파잉 결과
+- 서버가 보낸 HTML에 순위 행이 이미 있다(홈 5행, `/standings` 10행, 로딩 문구 없음)
+- 전송 크기 합계 약 955 KB → 940 KB, First Load JS(`/`) 126 kB → 125 kB, `/standings` 112 kB → 111 kB
+
+### Lighthouse (`/`, mobile, 5회)
+
+| 지표 | 기준선 (중앙값, 범위) | 순위 전환 후 (중앙값, 범위) |
+|---|---|---|
+| Performance | 96 (96~96) | 96 (95~97) |
+| FCP (ms) | 1206 (1057~1208) | 1207 (1205~1358) |
+| LCP (ms) | 2407 (2406~2408) | 2407 (2405~2483) |
+| TBT (ms) | 0 (0~0) | 0 (0~2) |
+| CLS | 0.0884 (0.0884~0.0885) | 0.0884 (0.0565~0.0884) |
+| Speed Index (ms) | 1206 (1057~1208) | 1208 (1205~1374) |
+
+### 확인한 동작 (헤드리스 크롬 1440px, 프로덕션 빌드)
+- 홈: 드라이버 1위 "키미 안토넬리 · 427P · 10승 / 17포디움", 컨스트럭터 탭 1위 "메르세데스 · 709P · 13승 / 26포디움", 탭을 되돌려도 같은 값. 콘솔 오류 없음
+- `/standings`: 드라이버 10행 → "전체 결과 보기" 22행 → "접기" 10행, 컨스트럭터 탭 11행. 콘솔 오류 없음
+
+### 주석
+- Lighthouse 지표(Performance, FCP, LCP, TBT, CLS, Speed Index)는 기준선과 차이가 없다. LCP 구간 합계와 LCP 값이 크게 다른 점은 기준선과 같아 이 값으로 개선을 해석하지 않는다
+- CLS는 줄지 않았다. 이동한 요소는 기준선과 같은 `div.flex`(높이 1275px)와 그 안의 `div.relative`(552px)다. 아직 클라이언트인 `RaceResults`가 로딩 후 높이를 바꾸는 것으로 보이며, 이번 변경으로 순위 쪽 이동이 사라졌는지는 이 측정만으로 구분하지 못했다
+- 실패 처리: 순위 조회가 실패하면 오류를 던지고(`error.tsx`), 포디움 횟수 조회가 실패하면 승수만 표시한다. 이 동작은 코드로만 확인했고 실패를 일으켜 보지는 않았다. 정적 페이지 재생성 실패 시 이전 페이지가 유지되는지도 아직 확인하지 않았다
