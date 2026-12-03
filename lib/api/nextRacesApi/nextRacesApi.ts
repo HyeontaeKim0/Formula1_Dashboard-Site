@@ -128,8 +128,21 @@ export interface SeasonScheduleResponse {
   races: NextRaceItem[];
 }
 
+// 같은 시점에 여러 컴포넌트(홈의 UpcomingRaceLink·RaceResults)가 부르면 요청 하나를 같이 쓴다.
+// 진행 중일 때만 공유하고, 끝나면(성공·실패) 비워서 오래된 일정이 남지 않게 한다.
+let inFlightSchedule: Promise<SeasonScheduleResponse> | null = null;
+
 // 시즌 전체 일정 (라운드 순서). 요청 1회, 오류는 던진다(서버 컴포넌트에서 error.tsx가 처리)
-export async function getSeasonSchedule(): Promise<SeasonScheduleResponse> {
+export function getSeasonSchedule(): Promise<SeasonScheduleResponse> {
+  if (!inFlightSchedule) {
+    inFlightSchedule = fetchSeasonSchedule().finally(() => {
+      inFlightSchedule = null;
+    });
+  }
+  return inFlightSchedule;
+}
+
+async function fetchSeasonSchedule(): Promise<SeasonScheduleResponse> {
   const data = await fetchJolpica<JolpicaNextRace>("current.json");
   const races = data.RaceTable.Races;
 
