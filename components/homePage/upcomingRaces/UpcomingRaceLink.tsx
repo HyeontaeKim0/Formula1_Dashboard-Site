@@ -1,13 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
-  getSeasonSchedule,
-  type Schedule,
-  type SeasonScheduleResponse,
-} from "@/lib/api/nextRacesApi/nextRacesApi";
+import { getSeasonSchedule, type Schedule } from "@/lib/api/nextRacesApi/nextRacesApi";
 import { findNextRace } from "@/lib/utils/scheduleUtils";
 import { getCountryFlagUrl } from "@/lib/utils/driverUtils";
 
@@ -78,28 +71,13 @@ function getCircuitDisplayName(circuitName?: string, city?: string) {
   return city || "Upcoming Race";
 }
 
-export default function UpcomingRaceLink() {
-  const [season, setSeason] = useState<SeasonScheduleResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchSchedule = async () => {
-      try {
-        setSeason(await getSeasonSchedule());
-      } catch {
-        setSeason(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchSchedule();
-  }, []);
+// 서버 컴포넌트: 일정 조회가 실패하면 오류를 던져서(error.tsx) 실패한 화면이 정적 페이지에 저장되지 않게 한다.
+// 다음 레이스는 렌더 시점 기준이라, 정적 페이지가 다시 만들어질 때까지 이전 값이 보일 수 있다.
+export default async function UpcomingRaceLink() {
+  const season = await getSeasonSchedule();
 
   // 다음 레이스는 일정 페이지와 같은 기준으로 고른다
-  const race = season ? findNextRace(season.races) : undefined;
-  // 일정은 받았는데 다음 레이스가 없으면 시즌 종료 (조회 실패와 구분)
-  const isSeasonOver = season !== null && !race;
+  const race = findNextRace(season.races);
   const circuit = race?.circuit;
   const dateRange = formatRaceDateRange(
     race?.schedule as Schedule & { race?: { date?: string } },
@@ -116,50 +94,35 @@ export default function UpcomingRaceLink() {
       className="group relative -mx-3 mb-3 block min-w-0 overflow-hidden border-b border-rule sm:-mx-4 sm:mb-4"
     >
       <div className="px-4 py-2 sm:px-5">
-        {isLoading ? (
-          <div className="animate-pulse space-y-2.5">
-            <div className="h-3 w-28 rounded bg-neutral-200" />
-            <div className="flex items-center gap-2.5">
-              <div className="h-5 w-5 shrink-0 rounded-full bg-neutral-200" />
-              <div className="h-6 w-48 rounded bg-neutral-200" />
-            </div>
+        {race && (
+          <div className="mb-1 flex items-center gap-3 text-sm text-muted">
+            <span>{formatRound(Number(race.raceId))}</span>
+            {dateRange && <span>{dateRange}</span>}
           </div>
-        ) : (
-          <>
-            {race && (
-              <div className="mb-1 flex items-center gap-3 text-sm text-muted">
-                <span>{formatRound(Number(race.raceId))}</span>
-                {dateRange && <span>{dateRange}</span>}
-              </div>
-            )}
-
-            <div className="flex min-w-0 items-center gap-2.5">
-              {flagUrl && (
-                <img
-                  src={flagUrl}
-                  width={20}
-                  height={20}
-                  alt={circuit?.country ?? ""}
-                  className="h-5 w-5 shrink-0 rounded-sm object-cover"
-                />
-              )}
-              <div className="flex min-w-0 items-center gap-1">
-                <span className="truncate font-display text-xl font-semibold leading-tight text-asphalt sm:text-2xl">
-                  {race
-                    ? circuitLabel
-                    : isSeasonOver
-                      ? `${season.season} 시즌이 종료되었습니다`
-                      : "전체 일정 보기"}
-                </span>
-                <ChevronRight
-                  className="shrink-0 text-asphalt transition-transform duration-300 group-hover:translate-x-0.5"
-                  size={16}
-                  strokeWidth={2.5}
-                />
-              </div>
-            </div>
-          </>
         )}
+
+        <div className="flex min-w-0 items-center gap-2.5">
+          {flagUrl && (
+            <img
+              src={flagUrl}
+              width={20}
+              height={20}
+              alt={circuit?.country ?? ""}
+              className="h-5 w-5 shrink-0 rounded-sm object-cover"
+            />
+          )}
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="truncate font-display text-xl font-semibold leading-tight text-asphalt sm:text-2xl">
+              {/* 다음 레이스가 없으면 시즌 종료 */}
+              {race ? circuitLabel : `${season.season} 시즌이 종료되었습니다`}
+            </span>
+            <ChevronRight
+              className="shrink-0 text-asphalt transition-transform duration-300 group-hover:translate-x-0.5"
+              size={16}
+              strokeWidth={2.5}
+            />
+          </div>
+        </div>
       </div>
     </Link>
   );
