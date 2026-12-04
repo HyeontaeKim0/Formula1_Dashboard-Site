@@ -27,12 +27,26 @@ export default function RaceResultsView({
   showPodium: boolean;
 }) {
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const [view, setView] = useState<ViewKey>("race");
-
   // 연습 주행은 세션마다 따로 보여준다. 기본은 기록이 있는 가장 최근 세션
   const practiceSessions = (["fp1", "fp2", "fp3"] as const).filter(
     (session) => results.practice[session].length > 0,
   );
+
+  // 처음 열 때는 기록이 있는 가장 최근 탭을 보여준다(주말 진행 순서: 연습 → 스프린트 → 퀄리파잉 → 레이스).
+  // 레이스 전에 열면 빈 화면 대신 퀄리파잉·연습 결과가 보이게 하기 위함. 모두 비었으면 레이스
+  const [view, setView] = useState<ViewKey>(() => {
+    const hasData: Record<ViewKey, boolean> = {
+      practice: practiceSessions.length > 0,
+      sprint: results.sprint.length > 0,
+      qualifying: results.qualifying.length > 0,
+      race: results.race.length > 0,
+    };
+    return (
+      (["race", "qualifying", "sprint", "practice"] as const).find(
+        (key) => hasData[key],
+      ) ?? "race"
+    );
+  });
   const [practiceSession, setPracticeSession] = useState<PracticeSession>(
     practiceSessions.at(-1) ?? "fp1",
   );
