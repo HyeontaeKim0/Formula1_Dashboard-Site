@@ -5,6 +5,7 @@ import DesktopResultRow from "./DesktopResultRow";
 import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
 import MobileResultCard from "./MobileResultCard";
 import type { ViewType } from "./types";
+import type { FailReason } from "@/lib/utils/failReason";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -59,14 +60,14 @@ export default function DataTable({
   hoveredRow,
   view,
   isLoading,
-  failed = false,
+  failed = null,
 }: {
   raceResults: DriverResult[];
   view: ViewType;
   setHoveredRow: (row: number | null) => void;
   hoveredRow: number | null;
   isLoading: boolean;
-  failed?: boolean;
+  failed?: FailReason | null;
 }) {
   const headers = getTableHeaders(view);
   const [showAll, setShowAll] = useState(false);

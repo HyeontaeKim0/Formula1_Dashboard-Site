@@ -1,13 +1,18 @@
 import NotFound from "@/components/common/notFound/NotFound";
+import {
+  ERROR_MESSAGE,
+  LIVE_SESSION_MESSAGE,
+  type FailReason,
+} from "@/lib/utils/failReason";
 
 export default function EmptyOrLoading({
   isLoading,
-  failed = false,
+  failed = null,
   colSpan,
   mobile = false,
 }: {
   isLoading: boolean;
-  failed?: boolean;
+  failed?: FailReason | null;
   colSpan?: number;
   mobile?: boolean;
 }) {
@@ -15,7 +20,7 @@ export default function EmptyOrLoading({
     <NotFound text="결과 데이터 로딩 중..." type="loading" />
   ) : failed ? (
     <NotFound
-      text="결과를 불러오지 못했어요. 잠시 후 다시 시도해주세요."
+      text={failed === "live" ? LIVE_SESSION_MESSAGE : ERROR_MESSAGE}
       type="notFound"
     />
   ) : (

@@ -8,6 +8,7 @@ import RacingTypeTabMenu from "./components/RacingTypeTabMenu";
 import DataTable from "./components/DataTable";
 import PodiumStage from "../podiumSection/components/PodiumStage";
 import type { ViewKey } from "./buildResults";
+import type { FailReason } from "@/lib/utils/failReason";
 
 // 서버가 만든 탭별 결과를 받아 탭·hover·포디움 표시만 담당한다
 export default function RaceResultsView({
@@ -17,7 +18,7 @@ export default function RaceResultsView({
   showPodium,
 }: {
   results: Record<ViewKey, DriverResult[]>;
-  failed: Record<ViewKey, boolean>;
+  failed: Record<ViewKey, FailReason | null>;
   circuit?: Circuit;
   showPodium: boolean;
 }) {
