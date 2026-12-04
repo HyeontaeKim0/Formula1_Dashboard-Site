@@ -1,3 +1,4 @@
+import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
 import { cache } from "react";
 
 const OPENF1_BASE_URL = "https://api.openf1.org/v1";
@@ -42,7 +43,7 @@ type LastPracticeResult = {
 
 async function getJson<T>(path: string, retries = 3): Promise<T> {
   const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
-    next: { revalidate: 3600 },
+    next: { revalidate: REVALIDATE_SECONDS },
   });
   // 호출 제한(429)이면 기다렸다가 다시 시도(재시도마다 대기를 늘림). 빌드가 여러 페이지를 동시에 만들 때도 걸린다
   if (response.status === 429 && retries > 0) {

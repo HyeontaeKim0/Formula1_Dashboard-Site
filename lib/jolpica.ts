@@ -1,3 +1,4 @@
+import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
 const JOLPICA_BASE_URL = "https://api.jolpi.ca/ergast/f1";
 
 // Jolpica constructorId → 기존 UI(driverUtils)가 매칭에 쓰는 팀 이름
@@ -41,7 +42,7 @@ export async function fetchJolpica<T>(path: string): Promise<T> {
   // Jolpica(Cloudflare)는 User-Agent가 없는 Node 기본 요청에 403을 준다. 브라우저·curl은 UA가 있어서 통과한다.
   const response = await fetch(`${JOLPICA_BASE_URL}/${path}`, {
     headers: { "User-Agent": "f1-dashboard" },
-    next: { revalidate: 3600 },
+    next: { revalidate: REVALIDATE_SECONDS },
   });
   if (!response.ok) {
     throw new Error(

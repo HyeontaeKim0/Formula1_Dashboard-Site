@@ -1,3 +1,4 @@
+import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
 const OPENF1_BASE_URL = "https://api.openf1.org/v1";
 
 interface DriversTotalSeasonResult {
@@ -35,7 +36,7 @@ interface OpenF1RaceSession {
 // OpenF1은 호출 제한(429)이 걸리면 기다렸다가 다시 시도한다(재시도마다 대기를 늘림)
 async function getOpenF1Json<T>(path: string, retries = 3): Promise<T> {
   const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
-    next: { revalidate: 3600 },
+    next: { revalidate: REVALIDATE_SECONDS },
   });
   if (response.status === 429 && retries > 0) {
     const wait =
