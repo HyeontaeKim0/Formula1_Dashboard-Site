@@ -95,8 +95,10 @@ const loadWeekend = cache(async (): Promise<WeekendData | null> => {
     getJson<OpenF1PracticeResult[]>(
       `session_result?meeting_key=${latestFp1.meeting_key}`,
     ),
+    // FP1 세션만 조회하면 FP1에 나오지 않은 선수(테스트 드라이버로 교체된 선수 등)의 약어가 빠져
+    // FP2·FP3에서 번호 문자열이 코드가 되고, 그러면 선수 사진이 매칭되지 않는다. 주말 전체로 조회한다
     getJson<OpenF1PracticeDriver[]>(
-      `drivers?session_key=${latestFp1.session_key}`,
+      `drivers?meeting_key=${latestFp1.meeting_key}`,
     ),
   ]);
 

@@ -385,8 +385,9 @@ export const getDriverName = (driver_number: number | null | undefined) => {
     case 6:
       return "아이작 하자르";
     case 41:
-    case 36:
       return "아비드 린드블라드";
+    case 36:
+      return "이와사 아유무";
     case 30:
       return "리암 로슨";
     case 81:
