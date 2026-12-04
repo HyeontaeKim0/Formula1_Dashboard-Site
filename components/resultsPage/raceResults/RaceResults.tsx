@@ -11,15 +11,12 @@ import { getSeasonSchedule } from "@/lib/api/nextRacesApi/nextRacesApi";
 import { findCurrentWeekend } from "@/lib/utils/scheduleUtils";
 import { buildWeekendResults } from "./buildResults";
 import RaceResultsView from "./RaceResultsView";
+import { keepFailedState } from "@/lib/utils/keepFailedState";
 
 // 오류를 던지는 조회를 { data, failed }로 바꾼다. 실패(failed)와 "세션 없음"(data가 null)을 구분하기 위함
 // 단, 빌드가 끝난 뒤(런타임 재생성)에는 실패를 잡지 않고 던진다. 실패한 화면이 정적 페이지로 저장되어
 // 재생성 전까지 남는 것을 막고, Next가 이전 정상 페이지를 유지하게 하기 위함이다.
 // 빌드 중에는 이전 페이지가 없고 OpenF1 호출 제한(429)·라이브 세션 제한(401)으로 빌드가 실패할 수 있어 던지지 않는다.
-// 개발 서버도 유지할 이전 페이지가 없어 던지면 에러 오버레이만 뜨므로 던지지 않는다.
-const keepFailedState =
-  process.env.NEXT_PHASE === "phase-production-build" ||
-  process.env.NODE_ENV === "development";
 
 async function settle<T>(request: Promise<T>) {
   try {
