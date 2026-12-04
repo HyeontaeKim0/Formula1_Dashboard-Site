@@ -68,7 +68,7 @@ export default function SeasonPointsChart({
             margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
           >
             <CartesianGrid stroke="#DADBDD" vertical={false} />
-            {/* 2,4,6 짝수 라운드만 표시*/}
+
             <XAxis
               dataKey="round"
               tick={{ fill: "#6B6F76", fontSize: 9 }}
