@@ -6,6 +6,14 @@ import {
 } from "@/lib/utils/driverUtils";
 
 export type ViewKey = "practice" | "sprint" | "qualifying" | "race";
+export type PracticeSession = "fp1" | "fp2" | "fp3";
+
+export interface WeekendResults {
+  race: DriverResult[];
+  sprint: DriverResult[];
+  qualifying: DriverResult[];
+  practice: Record<PracticeSession, DriverResult[]>;
+}
 
 // 서버가 조회한 세션별 응답(Jolpica·OpenF1)을 탭별 표 데이터로 바꾼다
 export function buildWeekendResults({
@@ -24,7 +32,7 @@ export function buildWeekendResults({
   sprintResult: any;
   qualifyingResult: any;
   qualifyTimes: Map<number, string[]>;
-}): Record<ViewKey, DriverResult[]> {
+}): WeekendResults {
   const parsePosition = (position: any, index: number): number => {
     if (typeof position === "number") return position;
     if (typeof position === "string") {
@@ -99,9 +107,13 @@ export function buildWeekendResults({
       }))
       .sort((a: any, b: any) => a.position - b.position) || [];
 
-  // FP1 결과
-  const practice1Results: DriverResult[] =
-    freePractice1Result?.races?.fp1Results
+  // 연습 주행: 세션마다 따로 순위를 보여준다. 세션마다 출전 선수가 달라(테스트 드라이버 등) 합치지 않는다.
+  // 순위·랩·차이는 OpenF1 session_result 값 그대로다.
+  const buildPractice = (
+    practiceResult: any,
+    key: "fp1Results" | "fp2Results" | "fp3Results",
+  ): DriverResult[] =>
+    practiceResult?.races?.[key]
       ?.map((result: any, index: number) => ({
         position: parsePosition(result.gridPosition, index),
         driverName: getDriverName(result.driver?.number) || "",
@@ -109,73 +121,21 @@ export function buildWeekendResults({
         driverNumber: result.driver?.number || "",
         team: getTeamName(result.driver?.number) || "",
         time: result.time || "",
-        laps: result.laps || result.numberOfLaps || 0,
-        points: result.points || 0,
-        teamColor: getTeamColor(result.driver?.number) || "",
-        originalPosition: result.position,
-      }))
-      .sort((a: any, b: any) => a.position - b.position) || [];
-
-  // FP2 결과
-  const practice2Results: DriverResult[] =
-    freePractice2Result?.races?.fp2Results
-      ?.map((result: any, index: number) => ({
-        position: parsePosition(result.gridPosition, index),
-        driverName: getDriverName(result.driver?.number) || "",
-        driverCode: result.driver?.code || result.driver?.driverId || "",
-        time: result.time || "",
-        driverNumber: result.driver?.number || "",
-        team: getTeamName(result.driver?.number) || "",
-      }))
-      .sort((a: any, b: any) => a.position - b.position) || [];
-
-  // FP3 결과
-  const practice3Results: DriverResult[] =
-    freePractice3Result?.races?.fp3Results
-      ?.map((result: any, index: number) => ({
-        position: parsePosition(result.gridPosition, index),
-        driverName: getDriverName(result.driver?.number) || "",
-        driverCode: result.driver?.code || result.driver?.driverId || "",
-        time: result.time || "",
-        driverNumber: result.driver?.number || "",
-        team: getTeamName(result.driver?.number) || "",
-      }))
-      .sort((a: any, b: any) => a.position - b.position) || [];
-
-  // FP1이 비어 있어도 FP2·FP3 드라이버가 빠지지 않게, 세 세션을 번호로 합친다.
-  // 해당 세션 기록이 없으면 칸은 "-"다.
-  const practiceByNumber = new Map<string, DriverResult>();
-  (
-    [
-      [practice1Results, "time"],
-      [practice2Results, "time2"],
-      [practice3Results, "time3"],
-    ] as const
-  ).forEach(([session, field]) => {
-    for (const result of session) {
-      const key = String(result.driverNumber);
-      if (!key) continue;
-
-      const current = practiceByNumber.get(key) ?? {
-        ...result,
-        driverNumber: key,
-        time: "-",
-        time2: "-",
-        time3: "-",
+        gap: result.gap || "",
         laps: result.laps ?? 0,
-        points: result.points ?? 0,
-        teamColor: result.teamColor || getTeamColor(Number(key)) || "",
-      };
-      current[field] = result.time || "-";
-      practiceByNumber.set(key, current);
-    }
-  });
-
-  const practiceResults = [...practiceByNumber.values()];
+        points: 0,
+        teamColor: getTeamColor(result.driver?.number) || "",
+      }))
+      .sort((a: DriverResult, b: DriverResult) => a.position - b.position) ||
+    [];
 
   return {
     race: raceResults,
-    practice: practiceResults,
+    practice: {
+      fp1: buildPractice(freePractice1Result, "fp1Results"),
+      fp2: buildPractice(freePractice2Result, "fp2Results"),
+      fp3: buildPractice(freePractice3Result, "fp3Results"),
+    },
     sprint: sprintResults,
     qualifying: qualifyingResults,
   };

@@ -72,16 +72,22 @@ export default function MobileResultCard({
         <div className="flex justify-center">
           <div className="mt-3 grid grid-cols-3 gap-14">
             <TimeStat
-              label={view === "practice" ? "FP1" : "Q1"}
+              label={view === "practice" ? "기록" : "Q1"}
               value={result.time}
             />
             <TimeStat
-              label={view === "practice" ? "FP2" : "Q2"}
-              value={result.time2 || ""}
+              label={view === "practice" ? "차이" : "Q2"}
+              value={view === "practice" ? result.gap || "" : result.time2 || ""}
             />
             <TimeStat
-              label={view === "practice" ? "FP3" : "Q3"}
-              value={result.time3 || ""}
+              label={view === "practice" ? "랩" : "Q3"}
+              value={
+                view === "practice"
+                  ? result.laps
+                    ? String(result.laps)
+                    : ""
+                  : result.time3 || ""
+              }
             />
           </div>
         </div>

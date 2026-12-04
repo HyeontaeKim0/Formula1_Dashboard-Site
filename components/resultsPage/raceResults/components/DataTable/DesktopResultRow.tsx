@@ -67,7 +67,21 @@ export default function DesktopResultRow({
           </div>
         </div>
       </td>
-      {view === "qualifying" || view === "practice" ? (
+      {view === "practice" ? (
+        <>
+          <td className="px-4 py-4">
+            <span className="font-mono text-sm">{result.time || "-"}</span>
+          </td>
+          <td className="px-4 py-4">
+            <span className="font-mono text-sm text-muted">
+              {result.gap || "-"}
+            </span>
+          </td>
+          <td className="px-4 py-4 text-center text-sm font-semibold text-muted">
+            {result.laps || "-"}
+          </td>
+        </>
+      ) : view === "qualifying" ? (
         <>
           <td className="px-2 py-4">
             <div className="flex items-center gap-1">

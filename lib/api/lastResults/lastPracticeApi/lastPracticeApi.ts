@@ -16,6 +16,9 @@ interface OpenF1PracticeResult {
   driver_number: number;
   // 연습 주행은 숫자, 퀄리파잉은 [Q1, Q2, Q3]
   duration?: number | (number | null)[] | null;
+  number_of_laps?: number | null;
+  // 1위와의 차이(초). 1위는 0
+  gap_to_leader?: number | string | null;
 }
 
 interface OpenF1PracticeDriver {
@@ -26,6 +29,8 @@ interface OpenF1PracticeDriver {
 interface PracticeResultItem {
   gridPosition: number;
   time: string;
+  laps: number;
+  gap: string; // "+0.141", 1위는 빈 값
   driver: {
     number: number;
     shortName: string;
@@ -118,6 +123,13 @@ function formatLapTime(seconds?: OpenF1PracticeResult["duration"]): string {
   return `${minutes}:${rest}`;
 }
 
+// 0.141 → "+0.141", 1위(0)·값 없음은 빈 값
+function formatGap(gap?: OpenF1PracticeResult["gap_to_leader"]): string {
+  if (typeof gap === "string") return gap;
+  if (typeof gap !== "number" || gap === 0) return "";
+  return `+${gap.toFixed(3)}`;
+}
+
 // 오류를 던지는 버전: 주말·세션이 없으면(스프린트 주말의 FP2·FP3 등) 오류가 아니라 null
 async function fetchLastPracticeResult(
   practiceNumber: 1 | 2 | 3,
@@ -138,6 +150,8 @@ async function fetchLastPracticeResult(
       return {
         gridPosition: r.position,
         time: formatLapTime(r.duration),
+        laps: r.number_of_laps ?? 0,
+        gap: formatGap(r.gap_to_leader),
         driver: {
           number: r.driver_number,
           shortName: code,

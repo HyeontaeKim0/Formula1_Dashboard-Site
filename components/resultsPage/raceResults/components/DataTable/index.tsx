@@ -43,7 +43,7 @@ function MoreResultsButton({
 
 function getTableHeaders(view: ViewType) {
   if (view === "practice") {
-    return ["순위", "드라이버", "FP1", "FP2", "FP3"];
+    return ["순위", "드라이버", "기록", "차이", "랩"];
   }
   if (view === "sprint") {
     return ["순위", "드라이버", "시간", "랩", "포인트"];

@@ -38,6 +38,7 @@ export interface DriverResult {
   team: string;
   time2?: string;
   time3?: string;
+  gap?: string; // 연습 주행: 1위와의 차이
   driverNumber: string;
   time: string;
   laps: number;
