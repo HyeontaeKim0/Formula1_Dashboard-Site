@@ -13,18 +13,27 @@ import { buildWeekendResults } from "./buildResults";
 import RaceResultsView from "./RaceResultsView";
 
 // 오류를 던지는 조회를 { data, failed }로 바꾼다. 실패(failed)와 "세션 없음"(data가 null)을 구분하기 위함
+// 단, 빌드가 끝난 뒤(런타임 재생성)에는 실패를 잡지 않고 던진다. 실패한 화면이 정적 페이지로 저장되어
+// 재생성 전까지 남는 것을 막고, Next가 이전 정상 페이지를 유지하게 하기 위함이다.
+// 빌드 중에는 이전 페이지가 없고 OpenF1 호출 제한(429)·라이브 세션 제한(401)으로 빌드가 실패할 수 있어 던지지 않는다.
+// 개발 서버도 유지할 이전 페이지가 없어 던지면 에러 오버레이만 뜨므로 던지지 않는다.
+const keepFailedState =
+  process.env.NEXT_PHASE === "phase-production-build" ||
+  process.env.NODE_ENV === "development";
+
 async function settle<T>(request: Promise<T>) {
   try {
     return { data: await request, failed: false };
   } catch (error) {
+    if (!keepFailedState) throw error;
     console.error("Error fetching race results:", error);
     return { data: null as T | null, failed: true };
   }
 }
 
 // 서버 컴포넌트: 이번 주말의 세션 결과를 서버에서 조회한다.
-// 탭별로 실패를 잡아서 해당 탭에 실패 문구를 보여준다. 던지면 정적 생성(빌드)에서 OpenF1 호출 제한(429)에
-// 걸렸을 때 배포 빌드가 통째로 실패하기 때문이다. 일정 조회만은 실패하면 던진다(라운드를 정할 수 없음).
+// 빌드 중에는 탭별로 실패를 잡아서 해당 탭에 실패 문구를 보여준다(위 settle 참고).
+// 일정 조회는 언제나 실패하면 던진다(라운드를 정할 수 없음).
 export default async function RaceResults({
   showPodium = false,
 }: {

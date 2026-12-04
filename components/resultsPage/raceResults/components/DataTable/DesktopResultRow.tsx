@@ -29,12 +29,14 @@ export default function DesktopResultRow({
       </td>
       <td className="min-w-0 px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="shrink-0">
-            <img
-              src={driverImage}
-              alt=""
-              className="h-11 w-11 shrink-0 object-contain rounded-none"
-            />
+          <div className="h-11 w-11 shrink-0">
+            {driverImage && (
+              <img
+                src={driverImage}
+                alt=""
+                className="h-11 w-11 shrink-0 object-contain rounded-none"
+              />
+            )}
           </div>
           <div className="flex min-w-0 items-center space-x-3">
             {result.teamColor && (

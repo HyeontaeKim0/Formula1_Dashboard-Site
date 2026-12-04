@@ -746,12 +746,14 @@ export const getDriverHeadshotUrl = (driver_code: string) => {
     case "ALB":
       return AlexAlbon.src;
     case "hamilton":
+    case "HAM":
     case "44":
       return LewisHamilton.src;
     case "LEC":
     case "leclerc":
       return CharlesLeclerc.src;
     case "alonso":
+    case "ALO":
     case "14":
       return FernandoAlonso.src;
     case "stroll":
@@ -761,6 +763,7 @@ export const getDriverHeadshotUrl = (driver_code: string) => {
     case "OCO":
       return EstebanOcon.src;
     case "bearman":
+    case "BEA":
     case "87":
       return OliverBearman.src;
     case "bortoleto":

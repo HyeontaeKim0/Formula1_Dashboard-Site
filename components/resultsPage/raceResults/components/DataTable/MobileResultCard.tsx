@@ -36,23 +36,27 @@ export default function MobileResultCard({
             <PositionBadge result={typedResult} />
           </div>
           {view === "race" && (
-            <div className="shrink-0">
-              <img
-                src={driverImage}
-                alt=""
-                className="h-8 w-8 shrink-0 object-contain rounded-none"
-              />
+            <div className="h-8 w-8 shrink-0">
+              {driverImage && (
+                <img
+                  src={driverImage}
+                  alt=""
+                  className="h-8 w-8 shrink-0 object-contain rounded-none"
+                />
+              )}
             </div>
           )}
           <DriverInfo result={result} compact />
         </div>
         {(view === "qualifying" || view === "practice") && (
-          <div className="shrink-0">
-            <img
-              src={driverImage}
-              alt=""
-              className="h-10 w-10 shrink-0 object-contain rounded-none"
-            />
+          <div className="h-10 w-10 shrink-0">
+            {driverImage && (
+              <img
+                src={driverImage}
+                alt=""
+                className="h-10 w-10 shrink-0 object-contain rounded-none"
+              />
+            )}
           </div>
         )}
         {(view === "race" || view === "sprint") && (
