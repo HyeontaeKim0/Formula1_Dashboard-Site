@@ -97,6 +97,10 @@ import InterlagosCircuit from "@/assets/img/circuit/interlagos.svg";
 import VegasCircuit from "@/assets/img/circuit/vegas.svg";
 import LosailCircuit from "@/assets/img/circuit/losail.svg";
 import YasMarinaCircuit from "@/assets/img/circuit/yas_marina.svg";
+import BahrainCircuit from "@/assets/img/circuit/bahrain.svg";
+import JeddahCircuit from "@/assets/img/circuit/jeddah.svg";
+import IstanbulCircuit from "@/assets/img/circuit/istanbul.svg";
+import PortimaoCircuit from "@/assets/img/circuit/portimao.svg";
 
 // 모든 국기 이미지
 import AustraliaFlag from "@/assets/img/flag/Australia.webp";
@@ -121,6 +125,8 @@ import MexicoFlag from "@/assets/img/flag/MexicoFlag.png";
 import AzerbaijanFlag from "@/assets/img/flag/AzerbaijanFlag.svg";
 import BrazilFlag from "@/assets/img/flag/BrazilFlag.webp";
 import UkFlag from "@/assets/img/flag/UKFlag.webp";
+import TurkeyFlag from "@/assets/img/flag/TurkeyFlag.webp";
+import PortugalFlag from "@/assets/img/flag/PortugalFlag.webp";
 
 export const getCircuitImageUrl = (circuit_name: string) => {
   switch (circuit_name) {
@@ -174,6 +180,15 @@ export const getCircuitImageUrl = (circuit_name: string) => {
       return LosailCircuit.src;
     case "yas_marina":
       return YasMarinaCircuit.src;
+    case "bahrain":
+      return BahrainCircuit.src;
+    case "jeddah":
+      return JeddahCircuit.src;
+    case "istanbul":
+      return IstanbulCircuit.src;
+    case "portimao":
+    case "algarve":
+      return PortimaoCircuit.src;
     default:
       return "";
   }
@@ -236,6 +251,11 @@ export const getCircuitName = (circuit_name: string) => {
       return "인터라고스 서킷";
     case "vegas":
       return "라스베이거스 스트리트 서킷";
+    case "portimao":
+    case "algarve":
+      return "알가르브 서킷";
+    case "istanbul":
+      return "이스탄불 서킷";
 
     default:
       return "";
@@ -294,6 +314,10 @@ export const getCountryFlagUrl = (country_name: string) => {
       return UkFlag.src;
     case "United Arab Emirates":
       return AbuDhabiFlag.src;
+    case "Turkey":
+      return TurkeyFlag.src;
+    case "Portugal":
+      return PortugalFlag.src;
   }
 };
 
