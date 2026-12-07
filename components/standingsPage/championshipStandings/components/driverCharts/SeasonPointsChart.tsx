@@ -49,6 +49,9 @@ export default function SeasonPointsChart({
     }
     return row;
   });
+  const [selected, setSelected] = useState<number[]>(
+    drivers.slice(0, 5).map((d) => d.driverNumber),
+  );
 
   if (chartData.length === 0) {
     return (
@@ -57,14 +60,9 @@ export default function SeasonPointsChart({
       </p>
     );
   }
-  const [selected, setSelected] = useState<number[]>(
-    drivers.slice(0, 5).map((d) => d.driverNumber),
-  );
 
   // 각 라운드에서 포인트 상위 5명만
-  const top5Drivers = drivers.slice(0, 22);
-
-  console.log(chartData);
+  const top22Drivers = drivers.slice(0, 22);
 
   return (
     <section className="mt-1 w-full max-w-4xl">
@@ -115,7 +113,7 @@ export default function SeasonPointsChart({
             {/* 클릭하면 차트에서 해당 드라이버 데이터만 표시 */}
             {/* 아래로 좀 내려서 표시 */}
             <Legend
-              wrapperStyle={{ fontSize: 13, fontWeight: "bold", marginTop: 20 }}
+              wrapperStyle={{ fontSize: 15, fontWeight: "bold", marginTop: 20 }}
               onClick={(entry) => {
                 const n = Number(entry.dataKey);
                 setSelected((prev) =>
@@ -125,14 +123,14 @@ export default function SeasonPointsChart({
               formatter={(value) => driverLabel(Number(value))}
             />
 
-            {/* 상위 5명만 표시 */}
-            {top5Drivers.map((driver) => (
+            {top22Drivers.map((driver) => (
               <Line
                 key={driver.driverNumber}
                 type="monotone"
                 dataKey={driverKey(driver.driverNumber)}
+                // 같은 팀 일 경우 한명의 드라이버는 실선으로 표시 나머지는 점선으로 표시
                 stroke={getTeamColor(driver.driverNumber)}
-                strokeWidth={3}
+                strokeWidth={2}
                 dot={false}
                 hide={!selected.includes(driver.driverNumber)}
                 connectNulls
