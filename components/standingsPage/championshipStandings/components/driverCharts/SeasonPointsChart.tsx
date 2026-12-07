@@ -4,7 +4,11 @@ import type {
   DriverSeasonPoints,
   SeasonRound,
 } from "@/lib/api/driversTotalSeasonResult/driversTotalSeasonResult";
-import { getDriverName, getTeamColor } from "@/lib/utils/driverUtils";
+import {
+  getCircuitName,
+  getDriverName,
+  getTeamColor,
+} from "@/lib/utils/driverUtils";
 import {
   CartesianGrid,
   Legend,
@@ -23,6 +27,10 @@ function driverKey(driverNumber: number) {
 
 function driverLabel(driverNumber: number) {
   return getDriverName(driverNumber) || `#${driverNumber}`;
+}
+
+function circuitLabel(circuitName: string) {
+  return getCircuitName(circuitName);
 }
 
 export default function SeasonPointsChart({
@@ -54,7 +62,7 @@ export default function SeasonPointsChart({
   );
 
   // 각 라운드에서 포인트 상위 5명만
-  const top5Drivers = drivers.slice(0, 5);
+  const top5Drivers = drivers.slice(0, 22);
 
   return (
     <section className="mt-1 w-full max-w-4xl">
@@ -74,10 +82,11 @@ export default function SeasonPointsChart({
               tick={{ fill: "#6B6F76", fontSize: 9 }}
               tickLine={false}
               axisLine={{ stroke: "#DADBDD" }}
-              interval={0}
+              interval={2}
               angle={0}
               textAnchor="end"
               height={70}
+              tickFormatter={(value) => circuitLabel(value as string)}
             />
             <YAxis
               tick={{ fill: "#6B6F76", fontSize: 11 }}
@@ -98,6 +107,7 @@ export default function SeasonPointsChart({
               ]}
             />
             {/* 클릭하면 차트에서 해당 드라이버 데이터만 표시 */}
+
             <Legend
               onClick={(entry) => {
                 const n = Number(entry.dataKey);
