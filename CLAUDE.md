@@ -205,6 +205,22 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
 - 시즌 종료 전용 화면 컴포넌트(일정 페이지의 종료 문구 자리): 홈 배너는 완료. 사용자가 2026-12-01에 "홈 배너 정도만 필요할 듯"이라는 의견을 냈고, 전용 화면을 뺄지는 확정하지 않음
 - 시즌 전체 카드의 추가 디자인(라운드 번호·상태 칩·스프린트 표시·날짜 범위 `formatKstDateRange`)은 보류
 
+- **다음 시즌 일정 대체(2026-12-07, `6548a77`)**: 시즌 마지막 레이스가 끝나면 "시즌 종료" 대신 다음 시즌 일정을 바로 보여준다(`getUpcomingSchedule`, `lib/api/nextRacesApi/nextRacesApi.ts`)
+  - 이유: Jolpica는 `2027.json`이 비어 있는데(`current.json`은 아직 2026) OpenF1은 2027 일정이 이미 있다(사용자 판단: Jolpica 업데이트가 느림). 속도가 아니라 **갱신 시점** 차이였다
+  - 흐름: 현재 시즌에 다음 레이스가 있으면 그대로 → 없으면 Jolpica `{다음해}.json` → 비어 있으면 `fetchOpenF1Schedule(year)`(`openF1Schedule.ts`: `meetings`+`sessions`, 테스트·취소 제외, 라운드는 날짜순 번호, 세션 이름을 fp1/fp2/fp3/qualy/sprintQualy/sprintRace/race로 변환, 서킷 id는 `CIRCUIT_ID_BY_SHORT_NAME`) → 둘 다 실패하면 현재 시즌
+  - 홈 `UpcomingRaceLink`·일정 `UpcomingRacesSection`이 사용. 빈 `<img src>`는 숨김(`AllSeasonSchedulesCard`, `NextNextRace`는 도시 대신 국가로 국기 조회)
+  - 확인: 헤드리스 크롬에서 `/schedule`에 2027 바레인 GP(FP1 3/12 17:00 KST, 스프린트 주말), 다음다음 제다 D-104, 24라운드, `src` 빈 `<img>` 0개. 확인 못 한 것: OpenF1 2027 데이터의 확정 여부(잠정일 수 있음), 스프린트 주말 처리의 세부, 다음다음 레이스 카드의 제다 표시를 눈으로 본 것, `NextNextRace`의 서킷 그림은 `yas_marina`·`losail` 외에는 임시 이미지
+- **누적 포인트 차트 결정(2026-12-07)**: E(선수 선택 라인)는 유지, F(스몰 멀티플)는 보류. 이유(사용자): 누적 포인트는 전부 우상향이라 선수별 작은 차트가 의미가 약하다. 같은 팀 점선 구분은 시도했다가 "점선이 더 헷갈린다"며 **적용하지 않기로** 함(선수는 번호·이름 라벨로 구분). `SeasonPointsChart`의 `seenColors`/`dashed` 잔여 코드는 사용자가 정리. 훅 순서 문제(`useState`가 조건부 `return` 뒤)는 수정, `console.log` 제거, `top22Drivers = drivers.slice(0, 22)`로 뒤의 3명은 범례에 없음(츠노다·오콘 제외 기준과 함께 미정)
+  - 추가 차트 아이디어(미결정, 더 생각하기로 함): 툴팁에 경기별 득점("+25") 덧붙이기(가장 가벼움), 리더와의 격차, 팀 누적 포인트, **`/result`에 그리드 대비 결승 순위 슬로프 차트**(레이스 응답의 `grid`·`position`, 추가 요청 없음, 레이스·스프린트 탭만, 사용자 의견: 순위보다 결과 페이지에 맞음)
+- **AI 기능 착수(2026-12-07)**: 가이드 `docs/ai-agent-guide.md`(`29229e9`, 0~9단계: 결정 → 에이전트 루프 개념 → 환경 → 스트리밍 → tool 1개 → 확장·안전 → 제한 → UI → 예시 질문 20개 점검 → 마무리). 구현은 사용자가 직접, 막히면 힌트만
+  - 현재: 3단계까지(서버 라우트 + 한 번에 오는 텍스트 응답) 연동 완료(`6bfec11`). `app/api/chat/route.ts`가 `@google/genai`로 Gemini를 호출하고 `components/llmService/LlmService.tsx`가 `fetch("/api/chat")`로 부른다. 스트리밍·tool·입력 검증·`!res.ok` 처리·요청 제한은 아직
+  - 겪은 오류: ① 클라이언트 컴포넌트가 `GenerateReply.ts`를 import해 SDK가 **브라우저에서** 실행되며 "An API Key must be set when running in a browser"가 모듈 로드 시 던져져 홈 전체 하이드레이션 실패. 키 이름 `VITE_GEMINI_API_KEY`는 Next에서 브라우저로 안 넘어감(Vite 규칙). `NEXT_PUBLIC_`로 바꾸면 키가 번들에 노출되므로 **서버 라우트로 옮겨 해결**. ② 첫 수정에서 클라이언트가 `route.ts`의 `POST`를 직접 import(라우트는 import가 아니라 HTTP로 부르는 것), `route.ts`가 문자열을 반환(`Response`여야 함) ③ 500의 원인은 모델 이름: `gemini-2.5-flash`는 이 키로 404("no longer available to new users", 직접 호출로 확인) → `gemini-3.5-flash-lite`로 변경해 응답 확인 ④ 파일명 대소문자 불일치(`LLmService`/`LlmService`, `GenerateReply`/`generateReply`)는 macOS에서만 돌고 Vercel(리눅스)에서 빌드 실패 위험
+  - 키는 `.env.local`에만 둔다(`.gitignore`에 추가). 키 이름은 아직 `VITE_GEMINI_API_KEY`, `GEMINI_API_KEY`로 바꿀지 미정
+  - **UI 방향(사용자)**: 홈이 아니라 `app/layout.tsx`에 두고 **오른쪽 아래 토글(열고 닫는 떠 있는 채팅 위젯)**. 사용자가 `components/llmService/chatWidget/` 작업 중(미커밋). 홈의 `<LlmService />`는 `app/(site)/page.tsx`에 남아 있고 **커밋하지 않음**(배포 홈에 실험 UI가 나가지 않게)
+  - UI 라이브러리: 현재 없음(Tailwind, `lucide-react`, `react-icons`만). 토글에 쓸 안은 A) `@radix-ui/react-popover` 1개(추천), B) shadcn/ui, C) 직접 구현. 사용자가 "UI 컴포넌트를 쓰는 게 더 깔끔하다"고 했고 **A/B/C 미결정**(의존성 추가는 먼저 제안 후 결정). 함께 미결정: 닫았다 열 때 대화 유지 여부, 여러 턴 대화 여부
+  - 겪은 점: 오늘 홈 에러 원인 분석에서 개발 서버가 떠 있고 사용자가 코드를 수정 중일 때 헤드리스 크롬 콘솔 로그(`--enable-logging=stderr`)로 원인을 찾았다
+- 느린 페이지 이동 2~3초(2026-12-07 사용자 보고): 사용자 확인 결과 문제 없음(개발 서버의 첫 이동 컴파일로 추정, 측정 안 함)
+
 **결정 사항**
 - AI 기능은 기능 추가·모바일 확인 뒤 고도화 단계로 미룬다
 - AI 기능(F1 질문 에이전트 등, LLM + tool 형태도 후보)은 착수를 정할 때 방향·SDK·도구를 다시 정한다
