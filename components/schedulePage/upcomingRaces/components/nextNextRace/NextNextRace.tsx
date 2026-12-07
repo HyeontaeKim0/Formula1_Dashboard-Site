@@ -61,8 +61,8 @@ export default function NextNextRace({
                     getCountryFlagUrl(nextRace?.circuit.country ?? "")
                   }
                   alt={nextRace?.circuit.city ?? ""}
-                  width={50}
-                  height={50}
+                  width={60}
+                  height={60}
                 />
               )}
             </div>
@@ -76,7 +76,7 @@ export default function NextNextRace({
           </div>
           {/* 위치는 오른쪽 아래로 */}
           <div className="absolute bottom-6 right-6">
-            <div className="text-right font-display text-5xl font-extrabold leading-none text-white [font-stretch:125%] sm:text-6xl">
+            <div className="text-right font-display text-2xl font-extrabold leading-none text-white [font-stretch:125%] sm:text-4xl">
               {getDDayLabel(
                 nextRace?.schedule?.race?.date,
                 nextRace?.schedule?.race?.time,

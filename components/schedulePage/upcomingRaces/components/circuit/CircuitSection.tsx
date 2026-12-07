@@ -69,7 +69,7 @@ export default function CircuitSection({
           <div className="min-w-0">
             {isAvailable ? (
               <>
-                <p className="truncate text-xl font-bold leading-tight text-white sm:text-3xl">
+                <p className="truncate text-xl font-bold leading-tight text-white sm:text-2xl">
                   {getCircuitName(circuit.circuitId) || circuit.circuitName}
                 </p>
                 <p className="truncate text-xs font-medium text-white">
