@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { getSeasonSchedule, type Schedule } from "@/lib/api/nextRacesApi/nextRacesApi";
+import { getUpcomingSchedule, type Schedule } from "@/lib/api/nextRacesApi/nextRacesApi";
 import { findNextRace } from "@/lib/utils/scheduleUtils";
 import { getCountryFlagUrl } from "@/lib/utils/driverUtils";
 
@@ -74,7 +74,7 @@ function getCircuitDisplayName(circuitName?: string, city?: string) {
 // 서버 컴포넌트: 일정 조회가 실패하면 오류를 던져서(error.tsx) 실패한 화면이 정적 페이지에 저장되지 않게 한다.
 // 다음 레이스는 렌더 시점 기준이라, 정적 페이지가 다시 만들어질 때까지 이전 값이 보일 수 있다.
 export default async function UpcomingRaceLink() {
-  const season = await getSeasonSchedule();
+  const season = await getUpcomingSchedule();
 
   // 다음 레이스는 일정 페이지와 같은 기준으로 고른다
   const race = findNextRace(season.races);

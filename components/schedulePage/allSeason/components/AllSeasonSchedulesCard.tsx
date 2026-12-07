@@ -31,15 +31,18 @@ export default function AllSeasonSchedulesCard({
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <img
-                    src={getCountryFlagUrl(race.circuit.country)}
-                    alt={race.circuit.country}
-                    width={20}
-                    height={20}
-                    className="h-5 w-5 shrink-0 object-contain"
-                  />
+                  {getCountryFlagUrl(race.circuit.country) && (
+                    <img
+                      src={getCountryFlagUrl(race.circuit.country)}
+                      alt={race.circuit.country}
+                      width={20}
+                      height={20}
+                      className="h-5 w-5 shrink-0 object-contain"
+                    />
+                  )}
                   <span className="truncate text-sm font-semibold text-asphalt">
-                    {getCircuitName(race.circuit.circuitId)}
+                    {getCircuitName(race.circuit.circuitId) ||
+                      race.circuit.circuitName}
                   </span>
                 </div>
                 <div className="mt-0.5 truncate text-xs text-muted">
@@ -53,13 +56,17 @@ export default function AllSeasonSchedulesCard({
                 </div>
               </div>
             </div>
-            <img
-              src={getCircuitImageUrl(race.circuit.circuitId)}
-              alt={race.circuit.circuitName}
-              width={72}
-              height={72}
-              className="h-[72px] w-[72px] shrink-0 object-contain"
-            />
+            <div className="h-[72px] w-[72px] shrink-0">
+              {getCircuitImageUrl(race.circuit.circuitId) && (
+                <img
+                  src={getCircuitImageUrl(race.circuit.circuitId)}
+                  alt={race.circuit.circuitName}
+                  width={72}
+                  height={72}
+                  className="h-[72px] w-[72px] shrink-0 object-contain"
+                />
+              )}
+            </div>
           </div>
         ))}
       </div>

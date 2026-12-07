@@ -4,6 +4,8 @@ import {
   type JolpicaCircuit,
 } from "@/lib/jolpica";
 import { CIRCUIT_DETAILS } from "@/lib/utils/circuitDetails";
+import { findNextRace } from "@/lib/utils/scheduleUtils";
+import { fetchOpenF1Schedule } from "./openF1Schedule";
 
 interface ScheduleItem {
   date: string;
@@ -154,6 +156,31 @@ async function fetchSeasonSchedule(): Promise<SeasonScheduleResponse> {
     season: Number(races[0].season),
     races: races.map(toNextRaceItem),
   };
+}
+
+// 홈의 다음 레이스·일정 페이지용. 올해 일정에 다음 레이스가 남아 있으면 그대로 쓰고,
+// 시즌이 끝났으면 다음 시즌 일정을 찾는다: Jolpica → 없으면 OpenF1. 둘 다 없으면 올해 일정(시즌 종료 표시).
+// 결과 페이지는 올해 일정이 필요해서 getSeasonSchedule()을 계속 쓴다.
+export async function getUpcomingSchedule(): Promise<SeasonScheduleResponse> {
+  const current = await getSeasonSchedule();
+  if (findNextRace(current.races)) return current;
+
+  const nextYear = current.season + 1;
+  try {
+    const data = await fetchJolpica<JolpicaNextRace>(`${nextYear}.json`);
+    if (data.RaceTable.Races.length > 0) {
+      return {
+        season: nextYear,
+        races: data.RaceTable.Races.map(toNextRaceItem),
+      };
+    }
+    const races = await fetchOpenF1Schedule(nextYear);
+    if (races.length > 0) return { season: nextYear, races };
+  } catch (error) {
+    // 다음 시즌 조회 실패는 시즌 종료 표시로 대체한다(올해 일정은 이미 받았다)
+    console.error("Error fetching next season schedule:", error);
+  }
+  return current;
 }
 
 // 이전 타입과의 호환성을 위한 export

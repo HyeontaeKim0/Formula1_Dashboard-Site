@@ -6,7 +6,7 @@ import type {
 } from "@/lib/api/nextRacesApi/nextRacesApi";
 import UpcomingRacesType from "./upcomingRacesType/UpcomingRacesType";
 import HeaderSection from "./components/header/HeaderSection";
-import { getSeasonSchedule } from "@/lib/api/nextRacesApi/nextRacesApi";
+import { getUpcomingSchedule } from "@/lib/api/nextRacesApi/nextRacesApi";
 import { findNextRace } from "@/lib/utils/scheduleUtils";
 import AllSeasonSchedules from "@/components/schedulePage/allSeason/AllSeasonSchedules";
 import NextNextRace from "./components/nextNextRace/NextNextRace";
@@ -20,7 +20,7 @@ export default function UpcomingRacesSection() {
   useEffect(() => {
     const fetchNextRaces = async () => {
       try {
-        setSeasonSchedule(await getSeasonSchedule());
+        setSeasonSchedule(await getUpcomingSchedule());
       } catch (error) {
         console.error("Failed to fetch next races:", error);
       } finally {
@@ -42,6 +42,8 @@ export default function UpcomingRacesSection() {
       : undefined;
 
   if (isLoading) return <ScheduleSkeleton />;
+
+  console.log("upcomingRacesApi", upcomingRacesApi);
 
   return (
     <div>
