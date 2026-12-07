@@ -11,6 +11,7 @@ import { findNextRace } from "@/lib/utils/scheduleUtils";
 import AllSeasonSchedules from "@/components/schedulePage/allSeason/AllSeasonSchedules";
 import NextNextRace from "./components/nextNextRace/NextNextRace";
 import ScheduleSkeleton from "@/components/schedulePage/ScheduleSkeleton";
+import EndSeason from "./components/endSeason/EndSeason";
 export default function UpcomingRacesSection() {
   const [seasonSchedule, setSeasonSchedule] = useState<
     SeasonScheduleResponse | undefined
@@ -66,9 +67,11 @@ export default function UpcomingRacesSection() {
         </>
       ) : (
         <div>
-          {seasonSchedule
-            ? "시즌이 종료되었습니다."
-            : "일정을 불러오지 못했습니다."}
+          {seasonSchedule ? (
+            <EndSeason seasonSchedule={seasonSchedule} />
+          ) : (
+            "일정을 불러오지 못했습니다."
+          )}
         </div>
       )}
 
