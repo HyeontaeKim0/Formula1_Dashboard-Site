@@ -198,10 +198,12 @@ export const getCircuitName = (circuit_name: string) => {
   switch (circuit_name) {
     case "lusail":
     case "losail":
+    case "Lusail":
       return "루살 서킷";
     case "yas_marina":
       return "야스 마리나 서킷";
     case "albert_park":
+    case "Melbourne":
       return "알베르트 파크 서킷";
     case "shanghai":
       return "상하이 서킷";
@@ -210,6 +212,7 @@ export const getCircuitName = (circuit_name: string) => {
     case "bahrain":
       return "바레인 서킷";
     case "miami":
+    case "Miami Gardens":
       return "마이애미 서킷";
     case "gilles_villeneuve":
     case "villeneuve":
@@ -218,10 +221,12 @@ export const getCircuitName = (circuit_name: string) => {
       return "모나코 서킷";
     case "montmelo":
     case "catalunya":
+    case "Barcelona":
       return "카탈루냐 서킷";
     case "imola":
       return "이몰라 서킷";
     case "spa":
+    case "Spa-Francorchamps":
       return "스파 서킷";
     case "silverstone":
       return "실버스톤 서킷";
@@ -230,6 +235,7 @@ export const getCircuitName = (circuit_name: string) => {
     case "zandvoort":
       return "잔드보르트 서킷";
     case "monza":
+    case "Monza":
       return "몬자 서킷";
     case "baku":
       return "바쿠 서킷";
@@ -238,6 +244,7 @@ export const getCircuitName = (circuit_name: string) => {
     case "red_bull_ring":
       return "레드불 링";
     case "madring":
+    case "Kuala Lumpur":
       return "마드링 서킷";
     case "sepang":
       return "세팡 서킷";
@@ -246,6 +253,7 @@ export const getCircuitName = (circuit_name: string) => {
     case "americas":
       return "서킷 오브 디 아메리카스";
     case "rodriguez":
+    case "Mexico City":
       return "에르마노스 로드리게스 서킷";
     case "interlagos":
       return "인터라고스 서킷";

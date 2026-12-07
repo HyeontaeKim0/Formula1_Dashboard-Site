@@ -64,6 +64,8 @@ export default function SeasonPointsChart({
   // 각 라운드에서 포인트 상위 5명만
   const top5Drivers = drivers.slice(0, 22);
 
+  console.log(chartData);
+
   return (
     <section className="mt-1 w-full max-w-4xl">
       <h2 className="mb-4 font-display text-lg font-semibold text-asphalt">
@@ -73,20 +75,22 @@ export default function SeasonPointsChart({
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={chartData}
-            margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
           >
             <CartesianGrid stroke="#DADBDD" vertical={false} />
 
+            {/* 라운드 이름 circuitLabel 사용해서 표시 텍스트 컬러 흰색 #fff  */}
             <XAxis
               dataKey="round"
-              tick={{ fill: "#6B6F76", fontSize: 9 }}
+              tickFormatter={(value) => circuitLabel(value as string)}
+              tick={{ fill: "#fff", fontSize: 10 }}
               tickLine={false}
               axisLine={{ stroke: "#DADBDD" }}
               interval={2}
-              angle={0}
+              // hide={true}
+              angle={-20}
               textAnchor="end"
-              height={70}
-              tickFormatter={(value) => circuitLabel(value as string)}
+              height={60}
             />
             <YAxis
               tick={{ fill: "#6B6F76", fontSize: 11 }}
@@ -101,14 +105,17 @@ export default function SeasonPointsChart({
                 borderRadius: 0,
                 fontSize: 12,
               }}
+              // 라운드 이름 표시
+
               formatter={(value, name) => [
-                value == null ? "-" : `${value}`,
+                value == null ? "-" : `${value}P`,
                 driverLabel(Number(name)),
               ]}
             />
             {/* 클릭하면 차트에서 해당 드라이버 데이터만 표시 */}
-
+            {/* 아래로 좀 내려서 표시 */}
             <Legend
+              wrapperStyle={{ fontSize: 13, fontWeight: "bold", marginTop: 20 }}
               onClick={(entry) => {
                 const n = Number(entry.dataKey);
                 setSelected((prev) =>
@@ -125,7 +132,7 @@ export default function SeasonPointsChart({
                 type="monotone"
                 dataKey={driverKey(driver.driverNumber)}
                 stroke={getTeamColor(driver.driverNumber)}
-                strokeWidth={2}
+                strokeWidth={3}
                 dot={false}
                 hide={!selected.includes(driver.driverNumber)}
                 connectNulls
