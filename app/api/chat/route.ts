@@ -15,7 +15,7 @@ import { getLastestMeeting } from "@/lib/api/lastestMeeting/lastestMeeting";
 import { getLastRaceResult } from "@/lib/api/lastResults/lastRaceResultApi/lastRaceResult";
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.VITE_GEMINI_API_KEY,
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
 async function runTool(name: string) {
