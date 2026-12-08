@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { TextArea, Spinner, Button } from "@radix-ui/themes";
 
 export default function LLmService() {
   const [prompt, setPrompt] = useState("");
@@ -34,34 +35,32 @@ export default function LLmService() {
   };
 
   return (
-    <main style={{ maxWidth: 720, margin: "40px auto", padding: "0 16px" }}>
-      {reply && (
-        <section
-          style={{
-            marginTop: 24,
-            padding: 16,
-            border: "1px solid #ddd",
-            borderRadius: 8,
-          }}
-        >
-          <ReactMarkdown>{reply}</ReactMarkdown>
-        </section>
-      )}
-      <form onSubmit={handleSubmit} style={{ display: "flex", gap: 8 }}>
-        <input
-          type="text"
+    <main>
+      <div>
+        {reply && (
+          <section
+            style={{
+              marginTop: 24,
+              padding: 16,
+              border: "1px solid #ddd",
+              borderRadius: 8,
+            }}
+          >
+            <ReactMarkdown>{reply}</ReactMarkdown>
+          </section>
+        )}
+      </div>
+      <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+        <TextArea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="질문을 입력하세요..."
-          style={{ flex: 1, padding: 10 }}
+          placeholder="지난 레이스 결과를 알려줘"
+          rows={4}
+          className="flex-1"
         />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ padding: "10px 16px" }}
-        >
-          {loading ? "생성 중..." : "전송"}
-        </button>
+        <Button type="submit" disabled={loading} className="mt-auto">
+          {loading ? <Spinner /> : "전송"}
+        </Button>
       </form>
 
       {error && <p style={{ color: "crimson", marginTop: 16 }}>{error}</p>}
