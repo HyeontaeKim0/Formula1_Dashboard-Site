@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "@radix-ui/themes/styles.css";
+
 :root {
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 247, 247, 245; /* paper */
@@ -18,7 +20,6 @@ body {
   .text-balance {
     text-wrap: balance;
   }
-
 
   /* 애니메이션 유틸리티 */
   .animate-fade-in {
@@ -46,7 +47,9 @@ body {
   }
 
   .hover-scale {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
   }
 
   .hover-scale:hover {
@@ -125,7 +128,9 @@ body {
     box-shadow: 0 0 10px rgba(255, 59, 48, 0.5);
   }
   to {
-    box-shadow: 0 0 20px rgba(255, 59, 48, 0.8), 0 0 30px rgba(255, 255, 255, 0.4);
+    box-shadow:
+      0 0 20px rgba(255, 59, 48, 0.8),
+      0 0 30px rgba(255, 255, 255, 0.4);
   }
 }
 

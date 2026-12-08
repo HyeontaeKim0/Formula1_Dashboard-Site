@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@radix-ui/themes": "^3.3.0",
     "lucide-react": "^0.424.0",
     "next": "14.2.5",
     "react": "^18.3.1",

@@ -3,7 +3,9 @@ import { IBM_Plex_Sans_KR, Archivo } from "next/font/google";
 import "@/app/globals.css";
 import Navbar from "@/components/common/navbar/Navbar";
 import Footer from "@/components/common/footer/Footer";
-
+import { Theme } from "@radix-ui/themes";
+import "@radix-ui/themes/styles.css";
+import ChatWidget from "@/components/llmService/chatWidget/ChatWidget";
 const plex = IBM_Plex_Sans_KR({
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -31,11 +33,15 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${plex.variable} ${archivo.variable} font-sans`}>
-        <Navbar />
-        <main className="min-h-screen min-w-0 overflow-x-hidden">
-          {children}
-        </main>
-        <Footer />
+        <Theme>
+          <Navbar />
+
+          <main className="min-h-screen min-w-0 overflow-x-hidden">
+            {children}
+          </main>
+          <Footer />
+          <ChatWidget />
+        </Theme>
       </body>
     </html>
   );

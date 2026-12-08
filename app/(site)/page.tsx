@@ -1,6 +1,7 @@
 import RaceResults from "@/components/resultsPage/raceResults/RaceResults";
 import UpcomingRaceLink from "@/components/homePage/upcomingRaces/UpcomingRaceLink";
 import ChampionshipStandings from "@/components/standingsPage/championshipStandings/ChampionshipStandings";
+
 export default function Home() {
   return (
     <div className="container mx-auto min-w-0 px-3 py-1 sm:px-4 sm:py-2 md:py-2 lg:px-4 lg:py-2">

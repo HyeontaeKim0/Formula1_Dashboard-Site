@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { POST } from "@/app/api/chat/route";
 
 export default function LLmService() {
   const [prompt, setPrompt] = useState("");
@@ -36,8 +35,18 @@ export default function LLmService() {
 
   return (
     <main style={{ maxWidth: 720, margin: "40px auto", padding: "0 16px" }}>
-      <h1>React + Gemini 연동</h1>
-
+      {reply && (
+        <section
+          style={{
+            marginTop: 24,
+            padding: 16,
+            border: "1px solid #ddd",
+            borderRadius: 8,
+          }}
+        >
+          <ReactMarkdown>{reply}</ReactMarkdown>
+        </section>
+      )}
       <form onSubmit={handleSubmit} style={{ display: "flex", gap: 8 }}>
         <input
           type="text"
@@ -56,19 +65,6 @@ export default function LLmService() {
       </form>
 
       {error && <p style={{ color: "crimson", marginTop: 16 }}>{error}</p>}
-
-      {reply && (
-        <section
-          style={{
-            marginTop: 24,
-            padding: 16,
-            border: "1px solid #ddd",
-            borderRadius: 8,
-          }}
-        >
-          <ReactMarkdown>{reply}</ReactMarkdown>
-        </section>
-      )}
     </main>
   );
 }
