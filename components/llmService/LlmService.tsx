@@ -40,11 +40,10 @@ export default function LLmService() {
 
   return (
     <main>
-      <div>
+      <div className="overflow-y-auto max-h-[270px]">
         {reply && (
           <section
             style={{
-              marginTop: 24,
               padding: 16,
               border: "1px solid #ddd",
               borderRadius: 8,
@@ -54,15 +53,22 @@ export default function LLmService() {
           </section>
         )}
       </div>
-      <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-2 items-end mt-3"
+      >
         <TextArea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="지난 레이스 결과를 알려줘"
           rows={4}
-          className="flex-1"
+          className="w-full border border-gray-300 rounded-md p-2"
         />
-        <Button type="submit" disabled={loading} className="mt-auto">
+        <Button
+          type="submit"
+          disabled={loading}
+          className="mt-2 w-full bg-red-500 text-white"
+        >
           {loading ? <Spinner /> : "전송"}
         </Button>
       </form>
