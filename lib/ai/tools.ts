@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { Type } from "@google/genai";
 
 export const podiumTool = {
   name: "getSeasonPodiums",
@@ -23,7 +23,7 @@ export const seasonScheduleTool = {
 };
 
 //마지막 레이스 이름·서킷·우승자·우승 팀
-export const currentDriverChampionTool = {
+export const lastestMeetingTool = {
   name: "getLastestMeeting",
   description: "마지막 레이스 이름·서킷·우승자·우승 팀을 조회한다.", // 언제 이 함수를 써야 하는지 한국어로
   parameters: { type: Type.OBJECT, properties: {} }, // 받는 값이 없어서 비워둠

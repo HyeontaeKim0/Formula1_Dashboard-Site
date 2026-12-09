@@ -4,7 +4,7 @@ import {
   podiumTool,
   driverInfoTool,
   seasonScheduleTool,
-  currentDriverChampionTool,
+  lastestMeetingTool,
   lastestRaceResultTool,
 } from "@/lib/ai/tools";
 
@@ -52,7 +52,7 @@ const config = {
         podiumTool,
         driverInfoTool,
         seasonScheduleTool,
-        currentDriverChampionTool,
+        lastestMeetingTool,
         lastestRaceResultTool,
       ],
     },
