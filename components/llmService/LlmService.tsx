@@ -24,6 +24,10 @@ export default function LLmService() {
         body: JSON.stringify({ prompt }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setError(data.text);
+        return;
+      }
       setReply(data.text || "응답이 비어 있습니다.");
     } catch (err) {
       setError(
@@ -63,7 +67,7 @@ export default function LLmService() {
         </Button>
       </form>
 
-      {error && <p style={{ color: "crimson", marginTop: 16 }}>{error}</p>}
+      {error && <p style={{ color: "crimson" }}>{error}</p>}
     </main>
   );
 }

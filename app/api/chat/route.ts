@@ -8,6 +8,8 @@ import {
   lastestRaceResultTool,
 } from "@/lib/ai/tools";
 
+import { isTooMany } from "@/lib/ai/rateLimit";
+
 import { getSeasonPodiums } from "@/lib/api/seasonPodiums/seasonPodiums";
 import { getCurrentDriverChampion } from "@/lib/api/currentDriverChampion/CurrentDriverChampion";
 import { getUpcomingSchedule } from "@/lib/api/nextRacesApi/nextRacesApi";
@@ -63,7 +65,24 @@ const config = {
 };
 
 export async function POST(request: Request) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
+  if (isTooMany(ip)) {
+    return Response.json(
+      { text: "질문이 너무 많아요. 3분 뒤에 다시 해주세요." },
+      { status: 429 },
+    );
+  }
+
   const { prompt } = await request.json();
+
+  // 질문 길이 제한
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 200) {
+    return Response.json(
+      { text: "질문은 200자 안으로 입력해주세요." },
+      { status: 400 },
+    );
+  }
+
   const contents: any[] = [{ role: "user", parts: [{ text: prompt }] }];
 
   for (let step = 0; step < 5; step++) {
