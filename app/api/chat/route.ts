@@ -85,27 +85,34 @@ export async function POST(request: Request) {
 
   const contents: any[] = [{ role: "user", parts: [{ text: prompt }] }];
 
-  for (let step = 0; step < 5; step++) {
-    const res = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents,
-      config,
-    });
-
-    const calls = res.functionCalls ?? [];
-    if (calls.length === 0) return Response.json({ text: res.text ?? "" });
-
-    contents.push(res.candidates![0].content!);
-
-    const parts = [];
-    for (const call of calls) {
-      const result = await runTool(call.name!);
-      parts.push({
-        functionResponse: { name: call.name, response: { result } },
+  try {
+    for (let step = 0; step < 5; step++) {
+      const res = await ai.models.generateContent({
+        model: "gemini-3.5-flash-lite",
+        contents,
+        config,
       });
-    }
-    contents.push({ role: "user", parts });
-  }
 
-  return Response.json({ text: "답을 만들지 못했어요. 다시 시도해주세요." });
+      const calls = res.functionCalls ?? [];
+      if (calls.length === 0) return Response.json({ text: res.text ?? "" });
+
+      contents.push(res.candidates![0].content!);
+
+      const parts = [];
+      for (const call of calls) {
+        const result = await runTool(call.name!);
+        parts.push({
+          functionResponse: { name: call.name, response: { result } },
+        });
+      }
+      contents.push({ role: "user", parts });
+    }
+    return Response.json({ text: "답을 만들지 못했어요. 다시 시도해주세요." });
+  } catch (error) {
+    console.error(error);
+    return Response.json(
+      { text: "지금은 답변을 만들 수 없어요. 잠시 후 다시 시도해주세요." },
+      { status: 500 },
+    );
+  }
 }
