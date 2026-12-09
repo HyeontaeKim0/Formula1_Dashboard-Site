@@ -85,12 +85,23 @@ export async function POST(request: Request) {
 
   const contents: any[] = [{ role: "user", parts: [{ text: prompt }] }];
 
+  const today = new Date().toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+
   try {
     for (let step = 0; step < 5; step++) {
       const res = await ai.models.generateContent({
         model: "gemini-3.5-flash-lite",
         contents,
-        config,
+        config: {
+          ...config,
+          systemInstruction: `${config.systemInstruction} 오늘 날짜는 ${today}야.`,
+        },
       });
 
       const calls = res.functionCalls ?? [];
