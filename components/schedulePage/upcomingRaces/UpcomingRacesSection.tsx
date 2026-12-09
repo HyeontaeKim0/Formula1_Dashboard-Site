@@ -18,16 +18,21 @@ export default function UpcomingRacesSection() {
   >(undefined);
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
+    let ignore = false;
     const fetchNextRaces = async () => {
       try {
-        setSeasonSchedule(await getUpcomingSchedule());
+        const data = await getUpcomingSchedule();
+        if (!ignore) setSeasonSchedule(data);
       } catch (error) {
         console.error("Failed to fetch next races:", error);
       } finally {
-        setIsLoading(false);
+        if (!ignore) setIsLoading(false);
       }
     };
     fetchNextRaces();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   // 다음 레이스는 시즌 전체 목록에서 고른다 (API를 따로 부르지 않음)

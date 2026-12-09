@@ -157,11 +157,20 @@ async function fetchSeasonSchedule(): Promise<SeasonScheduleResponse> {
     races: races.map(toNextRaceItem),
   };
 }
+let inFlightUpcoming: Promise<SeasonScheduleResponse> | null = null;
 
+export function getUpcomingSchedule(): Promise<SeasonScheduleResponse> {
+  if (!inFlightUpcoming) {
+    inFlightUpcoming = fetchUpcomingSchedule().finally(() => {
+      inFlightUpcoming = null;
+    });
+  }
+  return inFlightUpcoming;
+}
 // 홈의 다음 레이스·일정 페이지용. 올해 일정에 다음 레이스가 남아 있으면 그대로 쓰고,
 // 시즌이 끝났으면 다음 시즌 일정을 찾는다: Jolpica → 없으면 OpenF1. 둘 다 없으면 올해 일정(시즌 종료 표시).
 // 결과 페이지는 올해 일정이 필요해서 getSeasonSchedule()을 계속 쓴다.
-export async function getUpcomingSchedule(): Promise<SeasonScheduleResponse> {
+export async function fetchUpcomingSchedule(): Promise<SeasonScheduleResponse> {
   const current = await getSeasonSchedule();
   if (findNextRace(current.races)) return current;
 
