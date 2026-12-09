@@ -11,7 +11,7 @@ export const podiumTool = {
 export const driverInfoTool = {
   name: "getCurrentDriverChampion",
   description:
-    "선수의 정보를 조회한다. 선수는 driverId(예: antonelli)로 돌려준다", // 언제 이 함수를 써야 하는지 한국어로
+    "현재 시즌 드라이버 챔피언십 1위 선수의 이름과 정보를 조회한다. 선수는 driverId(예: antonelli)로 돌려준다", // 언제 이 함수를 써야 하는지 한국어로
   parameters: { type: Type.OBJECT, properties: {} }, // 받는 값이 없어서 비워둠
 };
 
