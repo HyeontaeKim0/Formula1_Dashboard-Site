@@ -1,7 +1,19 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { PodiumDriver } from "@/lib/types/types";
 
 import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
+// 실험: 선수 사진이 없을 때 팀 색 재킷 외계인을 세운다(현재 4팀: 레드불, 맥라렌, 메르세데스, 페라리)
+import gogglesBlue from "@/assets/img/mascot/goggles-blue.png";
+import gogglesOrange from "@/assets/img/mascot/goggles-orange.png";
+import gogglesTeal from "@/assets/img/mascot/goggles-teal.png";
+import gogglesRed from "@/assets/img/mascot/goggles-red.png";
+
+const MASCOT_BY_TEAM: Record<string, StaticImageData> = {
+  레드불: gogglesBlue,
+  맥라렌: gogglesOrange,
+  메르세데스: gogglesTeal,
+  페라리: gogglesRed,
+};
 
 function getName(driver: PodiumDriver) {
   return driver.driverName?.trim() || driver.driverCode || "Driver";
@@ -22,6 +34,7 @@ function PodiumBanner({
   isLoading: boolean;
 }) {
   const color = driver.teamColor || "#202328";
+  const imageSrc = driver.imageUrl || MASCOT_BY_TEAM[driver.team ?? ""];
 
   return (
     <div
@@ -50,15 +63,15 @@ function PodiumBanner({
       )}
 
       {/* 선수 컷아웃: 오른쪽 아래에 선다 */}
-      {driver.imageUrl && (
+      {imageSrc && (
         <div
           className={`absolute bottom-0 right-0 h-full ${
             featured ? "w-[62%] sm:w-[55%]" : "w-[64%] sm:w-[58%]"
           }`}
         >
           <Image
-            src={driver.imageUrl}
-            alt={getName(driver)}
+            src={imageSrc}
+            alt={driver.imageUrl ? getName(driver) : ""}
             fill
             className="object-contain object-bottom"
             sizes={

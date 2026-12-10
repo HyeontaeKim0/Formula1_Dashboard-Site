@@ -1,5 +1,5 @@
 import { Loader } from "lucide-react";
-import NotFoundIcon from "../../../assets/img/error/notFound.png";
+import NotFoundIcon from "@/assets/img/mascot/cone.png";
 
 export default function NotFound({
   text,
