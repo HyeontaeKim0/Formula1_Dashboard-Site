@@ -2,17 +2,21 @@ import Image, { type StaticImageData } from "next/image";
 import type { PodiumDriver } from "@/lib/types/types";
 
 import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
-// 실험: 선수 사진이 없을 때 팀 색 재킷 외계인을 세운다(현재 4팀: 레드불, 맥라렌, 메르세데스, 페라리)
+// 실험: 선수 사진이 없을 때 팀 색 재킷 외계인을 세운다(현재 6팀: 레드불, 맥라렌, 메르세데스, 페라리, 하스, 알핀)
 import gogglesBlue from "@/assets/img/mascot/goggles-blue.png";
 import gogglesOrange from "@/assets/img/mascot/goggles-orange.png";
 import gogglesTeal from "@/assets/img/mascot/goggles-teal.png";
 import gogglesRed from "@/assets/img/mascot/goggles-red.png";
+import gogglesGray from "@/assets/img/mascot/goggles-gray.png";
+import gogglesPink from "@/assets/img/mascot/goggles-pink.png";
 
 const MASCOT_BY_TEAM: Record<string, StaticImageData> = {
   레드불: gogglesBlue,
   맥라렌: gogglesOrange,
   메르세데스: gogglesTeal,
   페라리: gogglesRed,
+  하스: gogglesGray,
+  알핀: gogglesPink,
 };
 
 function getName(driver: PodiumDriver) {
