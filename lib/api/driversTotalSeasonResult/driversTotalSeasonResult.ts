@@ -1,3 +1,4 @@
+import { getOpenF1Json } from "@/lib/api/openf1/openF1Client";
 import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
 const OPENF1_BASE_URL = "https://api.openf1.org/v1";
 
@@ -31,25 +32,6 @@ interface OpenF1RaceSession {
   meeting_key: number;
   location: string;
   date_start: string;
-}
-
-// OpenF1은 호출 제한(429)이 걸리면 기다렸다가 다시 시도한다(재시도마다 대기를 늘림)
-async function getOpenF1Json<T>(path: string, retries = 3): Promise<T> {
-  const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
-    next: { revalidate: REVALIDATE_SECONDS },
-  });
-  if (response.status === 429 && retries > 0) {
-    const wait =
-      (Number(response.headers.get("retry-after")) || 1) * (4 - retries);
-    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
-    return getOpenF1Json<T>(path, retries - 1);
-  }
-  if (!response.ok) {
-    throw new Error(
-      `OpenF1 request failed (${path}): ${response.status} ${response.statusText}`,
-    );
-  }
-  return response.json();
 }
 
 export interface SeasonRound {

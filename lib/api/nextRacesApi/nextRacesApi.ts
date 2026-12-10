@@ -5,6 +5,7 @@ import {
 } from "@/lib/jolpica";
 import { CIRCUIT_DETAILS } from "@/lib/utils/circuitDetails";
 import { findNextRace } from "@/lib/utils/scheduleUtils";
+import { keepFailedState } from "@/lib/utils/keepFailedState";
 import { fetchOpenF1Schedule } from "./openF1Schedule";
 
 interface ScheduleItem {
@@ -186,8 +187,10 @@ export async function fetchUpcomingSchedule(): Promise<SeasonScheduleResponse> {
     const races = await fetchOpenF1Schedule(nextYear);
     if (races.length > 0) return { season: nextYear, races };
   } catch (error) {
-    // 다음 시즌 조회 실패는 시즌 종료 표시로 대체한다(올해 일정은 이미 받았다)
     console.error("Error fetching next season schedule:", error);
+    // 서버의 런타임 재생성에서 실패를 "시즌 종료"로 바꿔 보여주면 틀린 화면이 저장된다.
+    // 던져서 Next가 이전 정상 페이지를 유지하게 한다(keepFailedState 참고). 빌드·개발 서버·브라우저는 올해 일정(시즌 종료 표시)으로 대체한다
+    if (!keepFailedState && typeof window === "undefined") throw error;
   }
   return current;
 }

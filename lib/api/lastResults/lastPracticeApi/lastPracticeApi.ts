@@ -1,7 +1,5 @@
-import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
+import { getOpenF1Json } from "@/lib/api/openf1/openF1Client";
 import { cache } from "react";
-
-const OPENF1_BASE_URL = "https://api.openf1.org/v1";
 
 interface OpenF1Session {
   session_key: number;
@@ -46,25 +44,6 @@ type LastPracticeResult = {
   races: Record<PracticeKey, PracticeResultItem[]>;
 };
 
-async function getJson<T>(path: string, retries = 3): Promise<T> {
-  const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
-    next: { revalidate: REVALIDATE_SECONDS },
-  });
-  // 호출 제한(429)이면 기다렸다가 다시 시도(재시도마다 대기를 늘림). 빌드가 여러 페이지를 동시에 만들 때도 걸린다
-  if (response.status === 429 && retries > 0) {
-    const wait =
-      (Number(response.headers.get("retry-after")) || 1) * (4 - retries);
-    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
-    return getJson<T>(path, retries - 1);
-  }
-  if (!response.ok) {
-    throw new Error(
-      `OpenF1 request failed (${path}): ${response.status} ${response.statusText}`,
-    );
-  }
-  return response.json();
-}
-
 interface WeekendData {
   meetingKey: number;
   sessionKeyByName: Map<string, number>;
@@ -78,7 +57,7 @@ interface WeekendData {
 // FP1이 이미 시작한 가장 최근 주말
 const loadWeekend = cache(async (): Promise<WeekendData | null> => {
   const year = new Date().getFullYear();
-  const sessions = await getJson<OpenF1Session[]>(`sessions?year=${year}`);
+  const sessions = await getOpenF1Json<OpenF1Session[]>(`sessions?year=${year}`);
 
   const now = Date.now();
   const latestFp1 = sessions
@@ -97,12 +76,12 @@ const loadWeekend = cache(async (): Promise<WeekendData | null> => {
       .map((s) => [s.session_name, s.session_key]),
   );
   const [results, drivers] = await Promise.all([
-    getJson<OpenF1PracticeResult[]>(
+    getOpenF1Json<OpenF1PracticeResult[]>(
       `session_result?meeting_key=${latestFp1.meeting_key}`,
     ),
     // FP1 세션만 조회하면 FP1에 나오지 않은 선수(테스트 드라이버로 교체된 선수 등)의 약어가 빠져
     // FP2·FP3에서 번호 문자열이 코드가 되고, 그러면 선수 사진이 매칭되지 않는다. 주말 전체로 조회한다
-    getJson<OpenF1PracticeDriver[]>(
+    getOpenF1Json<OpenF1PracticeDriver[]>(
       `drivers?meeting_key=${latestFp1.meeting_key}`,
     ),
   ]);

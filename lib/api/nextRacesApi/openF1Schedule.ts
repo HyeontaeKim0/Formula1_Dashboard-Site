@@ -1,7 +1,5 @@
-import { REVALIDATE_SECONDS } from "@/lib/utils/revalidate";
+import { getOpenF1Json } from "@/lib/api/openf1/openF1Client";
 import type { NextRaceItem, Schedule } from "./nextRacesApi";
-
-const OPENF1_BASE_URL = "https://api.openf1.org/v1";
 
 interface OpenF1Meeting {
   meeting_key: number;
@@ -73,18 +71,6 @@ const SESSION_KEY: Record<string, keyof Schedule> = {
   Race: "race",
 };
 
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${OPENF1_BASE_URL}/${path}`, {
-    next: { revalidate: REVALIDATE_SECONDS },
-  });
-  if (!response.ok) {
-    throw new Error(
-      `OpenF1 request failed (${path}): ${response.status} ${response.statusText}`,
-    );
-  }
-  return response.json();
-}
-
 // 한 시즌 일정을 OpenF1에서 받아 일정 타입으로 바꾼다(요청 2건: meetings + sessions).
 // Jolpica가 다음 시즌 일정을 아직 올리지 않았을 때 쓰는 대체 출처다.
 // 프리시즌 테스트·취소된 대회는 뺀다. 라운드 번호는 OpenF1에 없어 날짜순으로 센다.
@@ -92,8 +78,8 @@ export async function fetchOpenF1Schedule(
   year: number,
 ): Promise<NextRaceItem[]> {
   const [meetings, sessions] = await Promise.all([
-    getJson<OpenF1Meeting[]>(`meetings?year=${year}`),
-    getJson<OpenF1ScheduleSession[]>(`sessions?year=${year}`),
+    getOpenF1Json<OpenF1Meeting[]>(`meetings?year=${year}`),
+    getOpenF1Json<OpenF1ScheduleSession[]>(`sessions?year=${year}`),
   ]);
 
   return meetings
