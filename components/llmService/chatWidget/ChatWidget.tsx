@@ -21,7 +21,7 @@ export default function ChatWidget() {
               />
             </div>
             {/* 캐릭터만으로는 채팅 버튼으로 안 읽혀서 배지를 붙인다 */}
-            <span className="absolute -right-1 -top-1 rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white shadow">
+            <span className="absolute -right-1 -top-1 rounded-full bg-asphalt px-2 py-0.5 text-xs font-bold text-white shadow">
               AI
             </span>
           </div>

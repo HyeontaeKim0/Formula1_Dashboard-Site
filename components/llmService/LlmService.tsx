@@ -67,7 +67,7 @@ export default function LLmService() {
         <Button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full bg-red-500 text-white"
+          className="mt-2 w-full bg-asphalt text-white"
         >
           {loading ? <Spinner /> : "전송"}
         </Button>
