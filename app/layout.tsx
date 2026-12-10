@@ -21,7 +21,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "F1 Dashboard",
+  title: "Sunday Parc",
   description: "포뮬러1 레이스 일정, 결과, 순위, 드라이버 정보를 한눈에",
 };
 

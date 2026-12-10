@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 // 다크 모드 미완성으로 비활성화: Moon, Sun
-import Logo from "@/assets/img/logo/MainTitle.png";
+import Logo from "@/assets/img/logo/SundayParc.png";
 import Image from "next/image";
 import { FaGithub } from "react-icons/fa";
 import { usePathname } from "next/navigation";
@@ -102,9 +102,9 @@ export default function Navbar() {
             >
               <Image
                 src={Logo}
-                alt="F1 Dashboard"
-                width={300}
-                height={200}
+                alt="Sunday Parc"
+                width={578}
+                height={300}
                 sizes="(max-width: 640px) 220px, (max-width: 768px) 280px, 360px"
                 className="h-14 w-auto max-w-[220px] object-contain object-left sm:h-16 sm:max-w-[280px] md:h-[4.5rem] md:max-w-[340px] lg:max-w-[360px]"
                 priority
