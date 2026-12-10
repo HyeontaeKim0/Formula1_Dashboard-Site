@@ -83,7 +83,7 @@ export default function Navbar() {
 
   const linkClassName = (active: boolean) =>
     `relative px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-300 group ${
-      active ? "text-primary" : "text-gray-700 hover:text-primary"
+      active ? "text-black" : "text-gray-700 hover:text-black"
     }`;
 
   return (
@@ -106,7 +106,7 @@ export default function Navbar() {
                 width={578}
                 height={300}
                 sizes="(max-width: 640px) 220px, (max-width: 768px) 280px, 360px"
-                className="h-14 w-auto max-w-[220px] object-contain object-left sm:h-16 sm:max-w-[280px] md:h-[4.5rem] md:max-w-[340px] lg:max-w-[360px]"
+                className="h-10 w-auto object-contain object-left sm:h-11 md:h-12"
                 priority
               />
             </Link>
@@ -126,7 +126,7 @@ export default function Navbar() {
                     >
                       <span className="relative z-10">{item.label}</span>
                       <span
-                        className={`absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 bg-primary transition-all duration-300 ${
+                        className={`absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 bg-black transition-all duration-300 ${
                           active ? "w-3/4" : "w-0 group-hover:w-3/4"
                         }`}
                       />
@@ -140,7 +140,7 @@ export default function Navbar() {
                   href="https://github.com/HyeontaeKim0"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-xl p-2 text-gray-900 transition-colors hover:bg-gray-100 hover:text-primary sm:gap-2 sm:px-2"
+                  className="flex items-center gap-1.5 rounded-xl p-2 text-gray-900 transition-colors hover:bg-gray-100 hover:text-black sm:gap-2 sm:px-2"
                   aria-label="GitHub 프로필"
                 >
                   <FaGithub className="text-lg sm:text-xl" />
@@ -160,7 +160,7 @@ export default function Navbar() {
 
                 <button
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  className="md:hidden p-2 rounded-xl text-gray-700 hover:text-primary hover:bg-gray-100 transition-all duration-300"
+                  className="md:hidden p-2 rounded-xl text-gray-700 hover:text-black hover:bg-gray-100 transition-all duration-300"
                   aria-label="Toggle menu"
                 >
                   {isMenuOpen ? (
@@ -198,7 +198,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsMenuOpen(false)}
-              className="rounded-xl p-2 text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary"
+              className="rounded-xl p-2 text-gray-700 transition-colors hover:bg-gray-100 hover:text-black"
               aria-label="메뉴 닫기"
             >
               <X size={22} />
@@ -214,8 +214,8 @@ export default function Navbar() {
                   href={item.href}
                   className={`block rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-300 ${
                     active
-                      ? "bg-primary/5 text-primary"
-                      : "text-gray-700 hover:bg-gray-100 hover:text-primary"
+                      ? "bg-black/5 text-black"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-black"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
                   style={{
