@@ -1,10 +1,12 @@
+# Sunday Parc
+
 ## 개요
 
 - [OpenF1 API](https://openf1.org/) 기반으로 포뮬러1 레이스 일정, 결과, 순위, 드라이버 정보를 한눈에 볼 수 있는 **F1 정보 대시보드** 웹 애플리케이션입니다.
 - F1 공식 서비스가 아닌, 개인 학습 및 포트폴리오 목적으로 제작한 팬 사이트입니다.
 - A fan-made Formula 1 information dashboard built with the OpenF1 API — providing race schedule, results, standings, and driver information at a glance.
 
-<img width="1280" height="320" alt="MainTitle" src="https://github.com/user-attachments/assets/9b8e29fe-6f4e-457d-883b-a6c0157c8bd7" />
+<img width="320" alt="Sunday Parc" src="assets/img/logo/SundayParc.png" />
 <img width="1921" height="580" alt="image" src="https://github.com/user-attachments/assets/c5392956-11d8-4c4e-9cc6-c3b276232e4e" />
 
 <br/>
