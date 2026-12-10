@@ -1,5 +1,4 @@
 import type { DriverResult } from "@/lib/types/types";
-import { getTeamLogoUrl } from "@/lib/utils/driverUtils";
 
 export default function DriverInfo({
   result,
@@ -8,8 +7,6 @@ export default function DriverInfo({
   result: DriverResult;
   compact?: boolean;
 }) {
-  const logoUrl = getTeamLogoUrl(Number(result.driverNumber || "0"));
-
   return (
     <div className="flex min-w-0 items-center gap-2">
       {result.teamColor && (
@@ -26,13 +23,6 @@ export default function DriverInfo({
         </div>
         <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-xs text-muted">{result.team}</span>
-          {logoUrl && (
-            <img
-              src={logoUrl}
-              alt=""
-              className="h-4 w-4 shrink-0 object-contain"
-            />
-          )}
         </div>
       </div>
     </div>

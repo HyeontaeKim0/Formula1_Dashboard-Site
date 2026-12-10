@@ -1,5 +1,5 @@
 import type { DriverResult } from "@/lib/types/types";
-import { getDriverHeadshotUrl } from "@/lib/utils/driverUtils";
+import NumberBadge from "./NumberBadge";
 import DriverInfo from "./DriverInfo";
 import PositionBadge from "./PositionBadge";
 import FastestLap from "./FastestLap";
@@ -26,7 +26,6 @@ export default function MobileResultCard({
   const typedResult = result as DriverResult & {
     originalPosition?: number | string;
   };
-  const driverImage = getDriverHeadshotUrl(result.driverCode || "");
 
   return (
     <div className="border-t border-rule py-4 mx-4 sm:mx-10">
@@ -36,28 +35,20 @@ export default function MobileResultCard({
             <PositionBadge result={typedResult} />
           </div>
           {view === "race" && (
-            <div className="h-8 w-8 shrink-0">
-              {driverImage && (
-                <img
-                  src={driverImage}
-                  alt=""
-                  className="h-8 w-8 shrink-0 object-contain rounded-none"
-                />
-              )}
-            </div>
+            <NumberBadge
+              number={result.driverNumber}
+              color={result.teamColor}
+              className="h-8 w-8 text-lg"
+            />
           )}
           <DriverInfo result={result} compact />
         </div>
         {(view === "qualifying" || view === "practice") && (
-          <div className="h-10 w-10 shrink-0">
-            {driverImage && (
-              <img
-                src={driverImage}
-                alt=""
-                className="h-10 w-10 shrink-0 object-contain rounded-none"
-              />
-            )}
-          </div>
+          <NumberBadge
+            number={result.driverNumber}
+            color={result.teamColor}
+            className="h-10 w-10 text-xl"
+          />
         )}
         {(view === "race" || view === "sprint") && (
           <div className="shrink-0 flex items-center gap-1">
@@ -77,7 +68,9 @@ export default function MobileResultCard({
             />
             <TimeStat
               label={view === "practice" ? "차이" : "Q2"}
-              value={view === "practice" ? result.gap || "" : result.time2 || ""}
+              value={
+                view === "practice" ? result.gap || "" : result.time2 || ""
+              }
             />
             <TimeStat
               label={view === "practice" ? "랩" : "Q3"}

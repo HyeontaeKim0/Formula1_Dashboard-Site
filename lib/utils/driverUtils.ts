@@ -773,7 +773,11 @@ export const getConstructorTeamName = (team_name: string) => {
   }
 };
 
+// 임시: 선수 사진 권리 문제(F1 가이드라인)로 사진을 숨겨서 화면을 확인한다. false로 바꾸면 복구
+const HIDE_DRIVER_PHOTOS = true;
+
 export const getDriverHeadshotUrl = (driver_code: string) => {
+  if (HIDE_DRIVER_PHOTOS) return "";
   switch (driver_code) {
     case "max_verstappen":
     case "VER":
@@ -859,6 +863,7 @@ export const getDriverHeadshotUrl = (driver_code: string) => {
 };
 
 export const getDriverImageUrl = (driver_number: number | null | undefined) => {
+  if (HIDE_DRIVER_PHOTOS) return "";
   if (driver_number == null) {
     return "";
   }

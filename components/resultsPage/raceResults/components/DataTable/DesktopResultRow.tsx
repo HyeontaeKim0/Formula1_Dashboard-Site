@@ -1,5 +1,5 @@
 import type { DriverResult } from "@/lib/types/types";
-import { getDriverHeadshotUrl, getTeamLogoUrl } from "@/lib/utils/driverUtils";
+import NumberBadge from "./NumberBadge";
 import PositionBadge from "./PositionBadge";
 import FastestLap from "./FastestLap";
 import type { ViewType } from "./types";
@@ -16,7 +16,6 @@ export default function DesktopResultRow({
   const typedResult = result as DriverResult & {
     originalPosition?: number | string;
   };
-  const driverImage = getDriverHeadshotUrl(result.driverCode || "");
 
   return (
     <tr
@@ -29,15 +28,11 @@ export default function DesktopResultRow({
       </td>
       <td className="min-w-0 px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 shrink-0">
-            {driverImage && (
-              <img
-                src={driverImage}
-                alt=""
-                className="h-11 w-11 shrink-0 object-contain rounded-none"
-              />
-            )}
-          </div>
+          <NumberBadge
+            number={result.driverNumber}
+            color={result.teamColor}
+            className="h-11 w-11 text-2xl"
+          />
           <div className="flex min-w-0 items-center space-x-3">
             {result.teamColor && (
               <div
@@ -55,13 +50,6 @@ export default function DesktopResultRow({
                 <span className="truncate text-sm text-muted">
                   {result.team}
                 </span>
-                {getTeamLogoUrl(Number(result.driverNumber || "0")) && (
-                  <img
-                    src={getTeamLogoUrl(Number(result.driverNumber || "0"))}
-                    alt=""
-                    className="h-[23px] w-[23px] object-contain"
-                  />
-                )}
               </div>
             </div>
           </div>
@@ -105,9 +93,7 @@ export default function DesktopResultRow({
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-sm">{result.time || "-"}</span>
             </div>
-            {result.fastestLap && (
-              <FastestLap time={result.fastestLap} />
-            )}
+            {result.fastestLap && <FastestLap time={result.fastestLap} />}
           </td>
           <td className="px-4 py-4 text-center text-sm font-semibold text-muted">
             {result.laps}
