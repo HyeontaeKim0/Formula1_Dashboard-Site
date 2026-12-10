@@ -446,51 +446,72 @@ export const getDriverChampionName = (driver_code: string) => {
     case "max_verstappen":
       return "막스 베르스타펜";
     case "TSU":
+    case "tsunoda":
       return "유키 츠노다";
     case "ANT":
+    case "antonelli":
       return "키미 안토넬리";
     case "RUS":
+    case "russell":
       return "조지 러셀";
     case "NOR":
+    case "norris":
       return "랜도 노리스";
     case "PIA":
+    case "piastri":
       return "오스카 피아스트리";
     case "SAI":
+    case "sainz":
       return "카를로스 사인츠";
     case "ALB":
+    case "albon":
       return "알렉스 알본";
     case "HAM":
+    case "hamilton":
       return "루이스 해밀턴";
     case "LEC":
     case "leclerc":
       return "샤를 르클레르";
     case "ALO":
+    case "alonso":
       return "페르난도 알론소";
     case "STR":
+    case "stroll":
       return "랜스 스트롤";
     case "OCO":
+    case "ocon":
       return "에스테반 오콘";
     case "BEA":
+    case "bearman":
       return "올리버 베어먼";
     case "BOR":
+    case "bortoleto":
       return "가브리엘 보르토레토";
     case "HUL":
+    case "hulkenberg":
       return "니코 휠켄베르그";
     case "GAS":
+    case "gasly":
       return "피에르 가슬리";
     case "COL":
+    case "colapinto":
       return "프란코 콜라핀토";
     case "HAD":
+    case "hadjar":
       return "아이작 하자르";
     case "LAW":
+    case "lawson":
       return "리암 로슨";
     case "DOO":
+    case "doohan":
       return "잭 두한";
     case "LIN":
       return "아비드 린드블라드";
     case "PER":
+    case "perez":
       return "세르히오 페레즈";
     case "BOT":
+    case "bottas":
       return "발테리 보타스";
     case "CAM":
       return "라파엘 카마라";

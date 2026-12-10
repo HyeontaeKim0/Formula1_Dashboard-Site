@@ -9,6 +9,7 @@ import {
 } from "@/lib/ai/tools";
 
 import { isTooMany } from "@/lib/ai/rateLimit";
+import { getDriverChampionName } from "@/lib/utils/driverUtils";
 
 import { getSeasonPodiums } from "@/lib/api/seasonPodiums/seasonPodiums";
 import { getCurrentDriverChampion } from "@/lib/api/currentDriverChampion/CurrentDriverChampion";
@@ -25,7 +26,13 @@ async function runTool(name: string) {
     const podiums = await getSeasonPodiums();
     return (
       podiums && {
-        drivers: Object.fromEntries(podiums.drivers),
+        // 모델이 영문 이름을 직접 한글로 옮기면 표기가 흔들려서, 사이트와 같은 한글 이름으로 바꿔 준다
+        drivers: Object.fromEntries(
+          [...podiums.drivers].map(([driverId, count]) => [
+            getDriverChampionName(driverId) || driverId,
+            count,
+          ]),
+        ),
         constructors: Object.fromEntries(podiums.constructors),
       }
     );
