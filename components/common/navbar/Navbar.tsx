@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Menu, X, Moon, Sun } from "lucide-react";
+import { Menu, X } from "lucide-react";
+// 다크 모드 미완성으로 비활성화: Moon, Sun
 import Logo from "@/assets/img/logo/MainTitle.png";
 import Image from "next/image";
 import { FaGithub } from "react-icons/fa";
@@ -47,7 +48,7 @@ function isNavItemActive(
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(true);
+  // const [isDark, setIsDark] = useState(true); // 다크 모드 미완성으로 비활성화
   const [scrolled, setScrolled] = useState(false);
   const [hash, setHash] = useState("");
   const pathname = usePathname();
@@ -74,10 +75,11 @@ export default function Navbar() {
     };
   }, [isMenuOpen]);
 
-  const toggleTheme = () => {
-    setIsDark(!isDark);
-    document.documentElement.classList.toggle("dark");
-  };
+  // 다크 모드 미완성으로 비활성화
+  // const toggleTheme = () => {
+  //   setIsDark(!isDark);
+  //   document.documentElement.classList.toggle("dark");
+  // };
 
   const linkClassName = (active: boolean) =>
     `relative px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-300 group ${
@@ -146,6 +148,7 @@ export default function Navbar() {
                     HyeontaeKim0
                   </span>
                 </Link>
+                {/* 다크 모드 미완성으로 비활성화
                 <button
                   onClick={toggleTheme}
                   className="p-2 rounded-xl text-gray-700 hover:text-primary hover:bg-gray-100 transition-all duration-300 hover:rotate-180 hover:scale-110"
@@ -153,6 +156,7 @@ export default function Navbar() {
                 >
                   {isDark ? <Sun size={20} /> : <Moon size={20} />}
                 </button>
+                */}
 
                 <button
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
