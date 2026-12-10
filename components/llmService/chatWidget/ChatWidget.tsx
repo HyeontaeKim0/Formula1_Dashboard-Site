@@ -11,7 +11,11 @@ export default function ChatWidget() {
           <FaRobot size={40} />
         </div>
       </Popover.Trigger>
-      <Popover.Content width="400px">
+      <Popover.Content
+        width="400px"
+        maxWidth="calc(100vw - 32px)"
+        collisionPadding={16}
+      >
         <Flex gap="3">
           <Box flexGrow="1">
             <LLmService />
