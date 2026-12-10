@@ -27,41 +27,32 @@ export default function MobileResultCard({
     originalPosition?: number | string;
   };
 
-  // 레이스·스프린트: 순위 | 번호 | 이름·팀·기록 | 점수·랩 이 한 줄에 정렬되게 한다
+  // 레이스·스프린트: 1행(순위·번호·이름과 팀·점수)은 세로 가운데로 맞추고,
+  // 2행(기록·랩)은 이름 칸과 점수 칸 바로 밑에 맞춘다
   if (view === "race" || view === "sprint") {
     return (
       <div className="border-t border-rule py-4 mx-4 sm:mx-10">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 w-7 shrink-0">
-            <PositionBadge result={typedResult} />
-          </div>
+        <div className="grid grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_auto] items-center gap-x-3">
+          <PositionBadge result={typedResult} />
           <NumberBadge
             number={result.driverNumber}
             color={result.teamColor}
-            className="h-8 w-8 text-lg"
+            className="h-10 w-10 text-xl"
           />
-          <div className="min-w-0 flex-1">
-            <DriverInfo result={result} compact />
-
-            <div className="mt-1.5 pl-3 text-xs text-muted flex items-center gap-1">
-              <span className="font-mono font-medium">
-                {result.time || "-"}
-              </span>
-              <span className="">
-                {result.fastestLap && <FastestLap time={result.fastestLap} />}
-              </span>
-            </div>
+          <DriverInfo result={result} compact />
+          <div className="flex items-baseline justify-end gap-1">
+            <span className="font-display text-2xl font-bold leading-none [font-stretch:125%]">
+              {result.points}
+            </span>
+            <span className="text-sm font-medium text-muted">P</span>
           </div>
-          <div className="shrink-0 text-right">
-            <div className="flex items-center justify-end gap-1">
-              <div className="font-display text-2xl font-bold [font-stretch:125%]">
-                {result.points}
-              </div>
-              <div className="text-[14px] font-medium text-muted">P</div>
-            </div>
-            <div className="mt-1 text-xs font-semibold text-muted">
-              {result.laps}랩
-            </div>
+
+          <div className="col-start-3 mt-1.5 space-y-0.5 pl-3 text-xs text-muted">
+            <div className="font-mono font-medium">{result.time || "-"}</div>
+            {result.fastestLap && <FastestLap time={result.fastestLap} />}
+          </div>
+          <div className="col-start-4 mt-1.5 self-start text-right text-xs font-semibold text-muted">
+            {result.laps}랩
           </div>
         </div>
       </div>
