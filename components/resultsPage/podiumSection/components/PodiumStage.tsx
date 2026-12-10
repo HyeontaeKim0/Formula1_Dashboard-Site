@@ -39,6 +39,8 @@ function PodiumBanner({
 }) {
   const color = driver.teamColor || "#202328";
   const imageSrc = driver.imageUrl || MASCOT_BY_TEAM[driver.team ?? ""];
+  // 2·3위 배너도 featured로 들어오므로, 이름·외계인 크기는 1위 여부로 따로 정한다
+  const isWinner = driver.position === 1;
 
   return (
     <div
@@ -70,7 +72,7 @@ function PodiumBanner({
       {imageSrc && (
         <div
           className={`absolute bottom-0 right-0 h-full ${
-            featured ? "w-[62%] sm:w-[55%]" : "w-[64%] sm:w-[58%]"
+            isWinner ? "w-[62%] sm:w-[55%]" : "w-[48%] sm:w-[44%]"
           }`}
         >
           <Image
@@ -112,8 +114,10 @@ function PodiumBanner({
           P{driver.position}
         </p>
         <p
-          className={`mt-2 break-words font-display font-extrabold uppercase leading-[0.95] tracking-tight [font-stretch:125%] ${
-            featured ? "text-3xl sm:text-2xl" : "text-base sm:text-xl"
+          className={`mt-2 font-display font-extrabold uppercase leading-[0.95] tracking-tight [font-stretch:125%] ${
+            isWinner
+              ? "break-words text-3xl sm:text-2xl"
+              : "max-w-[55%] text-lg [word-break:keep-all] sm:text-xl"
           }`}
         >
           {getName(driver)}
