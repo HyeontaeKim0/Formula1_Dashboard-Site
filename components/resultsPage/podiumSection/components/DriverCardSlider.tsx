@@ -8,7 +8,6 @@ import type { LastestMeeting } from "@/lib/api/lastestMeeting/lastestMeeting";
 import Norris from "@/assets/img/champion/champion_Norris3.jpg";
 import nullRaceBackground from "@/assets/img/error/Null.png";
 import McLaren from "@/assets/img/teamLogo/McLaren.webp";
-import { KimiAntonelli } from "@/lib/utils/driverUtils";
 import NotFound from "@/components/common/notFound/NotFound";
 
 type DriverCardSliderProps = {
@@ -56,11 +55,7 @@ function DriverImage({
           src={driver.imageUrl}
           alt={getDriverDisplayName(driver)}
           fill
-          className={`object-cover object-[center_15%] sm:object-top ${
-            driver.imageUrl === KimiAntonelli.src
-              ? "scale-105 sm:scale-110"
-              : ""
-          }`}
+          className="object-cover object-[center_15%] sm:object-top"
           sizes="(max-width: 640px) 68vw, 300px"
           priority={priority}
         />

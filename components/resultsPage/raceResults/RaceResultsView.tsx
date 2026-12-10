@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { DriverResult, PodiumDriver } from "@/lib/types/types";
-import { getDriverImageUrl } from "@/lib/utils/driverUtils";
 import type { Circuit } from "@/lib/api/nextRacesApi/nextRacesApi";
 import RacingTypeTabMenu from "./components/RacingTypeTabMenu";
 import DataTable from "./components/DataTable";
@@ -54,7 +53,7 @@ export default function RaceResultsView({
   const currentResults =
     view === "practice" ? results.practice[practiceSession] : results[view];
 
-  // 포디움용 데이터: 현재 탭의 상위 3명에 imageUrl을 추가
+  // 포디움용 데이터: 현재 탭의 상위 3명
   const podiumData: PodiumDriver[] = currentResults
     .slice(0, 3)
     .map((result, index) => ({
@@ -64,7 +63,6 @@ export default function RaceResultsView({
       driverNumber: result.driverNumber,
       team: result.team,
       teamColor: result.teamColor,
-      imageUrl: getDriverImageUrl(Number(result.driverNumber)),
     }));
 
   return (

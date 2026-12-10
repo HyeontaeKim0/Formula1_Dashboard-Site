@@ -4,10 +4,8 @@ import type { LastestMeeting } from "@/lib/api/lastestMeeting/lastestMeeting";
 import { fetchLastRaceResult } from "@/lib/api/lastResults/lastRaceResultApi/lastRaceResult";
 
 import {
-  getCar,
   getTeamColor,
   getTeamLogoUrl,
-  getDriverHeadshotUrl,
 } from "@/lib/utils/driverUtils";
 import DriverCardSlider from "@/components/resultsPage/podiumSection/components/DriverCardSlider";
 import PodiumStage from "@/components/resultsPage/podiumSection/components/PodiumStage";
@@ -35,9 +33,7 @@ function buildPodiumData(lastRaceResult: any): PodiumDriver[] {
       driverNumber,
       team: driver.team?.teamName || "",
       teamColor: getTeamColor(driverNumber),
-      imageUrl: getDriverHeadshotUrl(driverNumber),
       teamLogoUrl: getTeamLogoUrl(driverNumber),
-      carImageUrl: getCar(driverNumber),
     };
   });
 }
