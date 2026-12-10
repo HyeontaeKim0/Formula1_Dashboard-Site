@@ -22,16 +22,15 @@ export default function Footer() {
 
         <div className="border-t border-gray-200 pt-8">
           <p className="text-gray-500 text-xs text-center leading-relaxed font-medium">
-            This website is not officially affiliated with Formula 1®, Formula
-            One Management, Formula One World Championship™ or any other related
-            companies. F1®, FORMULA 1®, FORMULA ONE®, FORMULA ONE WORLD
-            CHAMPIONSHIP™ and related logos are registered trademarks of Formula
-            One Licensing B.V.
+            This website is unofficial and is not associated in any way with
+            the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA
+            ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade
+            marks of Formula One Licensing B.V.
           </p>
           <p className="text-gray-500 text-xs text-center mt-4 font-medium">
-            All race data and statistics on this site are provided with
-            reference to official Formula 1® materials. While we strive for
-            accuracy, please refer to F1.com for official records.
+            Race data is provided by the Jolpica F1 API and OpenF1. While we
+            strive for accuracy, please refer to the official Formula 1
+            website for official records.
           </p>
         </div>
       </div>
