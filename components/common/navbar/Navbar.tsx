@@ -106,7 +106,7 @@ export default function Navbar() {
                 width={578}
                 height={300}
                 sizes="(max-width: 640px) 220px, (max-width: 768px) 280px, 360px"
-                className="h-10 w-auto object-contain object-left sm:h-11 md:h-12"
+                className="h-10 w-auto object-contain object-left sm:h-12 md:h-14"
                 priority
               />
             </Link>
