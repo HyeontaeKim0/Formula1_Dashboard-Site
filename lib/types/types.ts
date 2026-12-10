@@ -5,9 +5,6 @@ export interface PodiumDriver {
   driverNumber?: number | string;
   team: string;
   teamColor?: string;
-  imageUrl?: string;
-  teamLogoUrl?: string;
-  carImageUrl?: string;
 }
 
 export interface DriverStanding {

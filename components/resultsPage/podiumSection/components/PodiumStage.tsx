@@ -38,7 +38,7 @@ function PodiumBanner({
   isLoading: boolean;
 }) {
   const color = driver.teamColor || "#202328";
-  const imageSrc = driver.imageUrl || MASCOT_BY_TEAM[driver.team ?? ""];
+  const imageSrc = MASCOT_BY_TEAM[driver.team ?? ""];
   // 2·3위 배너도 featured로 들어오므로, 이름·외계인 크기는 1위 여부로 따로 정한다
   const isWinner = driver.position === 1;
 
@@ -77,7 +77,7 @@ function PodiumBanner({
         >
           <Image
             src={imageSrc}
-            alt={driver.imageUrl ? getName(driver) : ""}
+            alt=""
             fill
             className="object-contain object-bottom"
             sizes={

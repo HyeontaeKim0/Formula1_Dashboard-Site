@@ -1,4 +1,3 @@
-import PodiumNew from "@/components/resultsPage/podiumSection/PodiumNew";
 import RaceResults from "@/components/resultsPage/raceResults/RaceResults";
 export default function ResultPage() {
   return (
@@ -6,9 +5,6 @@ export default function ResultPage() {
       <div className="w-full min-w-0 max-w-7xl">
         <RaceResults showPodium />
       </div>
-      {/* <div>
-        <PodiumNew />
-      </div> */}
     </div>
   );
 }
