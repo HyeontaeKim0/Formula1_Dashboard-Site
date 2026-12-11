@@ -6,7 +6,7 @@
 
 - Jolpica(Ergast 호환)·OpenF1 API 기반 F1 정보 대시보드. 일정·결과·순위는 주로 Jolpica, 연습 주행 기록 등은 OpenF1 (개인 포트폴리오 프로젝트, 1인 개발)
 - Next.js 14 App Router, TypeScript, Tailwind CSS, Recharts
-- 주요 페이지: `/` 홈, `/news`·`/news/[id]`(로컬 전용, 배포에서는 숨김), `/result`, `/schedule`, `/standings`, `/driverChart`, `/board`(UI 프로토타입)
+- 주요 페이지: `/` 홈, `/news`·`/news/[id]`(로컬 전용, 배포에서는 숨김), `/result`, `/schedule`, `/standings`, `/driverChart`, `/board`(게시판 구현 중, 지금은 구글 로그인 확인용 버튼만 있음), `/onboarding`(닉네임 입력, 빈 페이지)
 - 데이터 조회는 `lib/api/*`에 있고, 서버 컴포넌트에서 `fetch(..., { next: { revalidate: 3600 } })`로 캐싱
 - 드라이버·팀 한글명/색상/로고 매핑은 `lib/utils/driverUtils.ts`
 
@@ -334,13 +334,29 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
   - 확인: 가짜 `fetch`로 5건 동시 호출 시 시작 시각이 0.4초 간격(1·402·802·1202·1602ms), 가짜 `429` 2번은 1초·2초 대기 뒤 성공(두 번째 재시도는 4002ms), `401`은 재시도 없이 즉시 실패. 별도 `git worktree`에서 `next build` 통과(약 23초, 1회 측정)하고 `next start`로 홈·`/result`·`/standings`에 시즌 종료 문구·실패 표시 없음, 홈에 R01과 프렉티스 행 존재. 푸시 후 배포에서 해결됐다고 사용자가 확인(2026-12-10)
   - 한계: 간격은 **같은 프로세스 안에서만** 지켜진다. 빌드가 페이지를 여러 프로세스로 나눠 만들면 프로세스끼리는 간격이 맞지 않아 `429`가 다시 날 수 있다(그래서 빌드 중 재시도를 늘림). 빌드 중 실패 화면이 저장되면 최대 300초(`REVALIDATE_SECONDS`) 남는 것은 그대로. "던지면 이전 페이지가 유지된다"는 배포에서 직접 확인하지 못함. 재발하면 Vercel 로그의 상태 코드부터 확인
   - 겪은 점: zsh에서 `for path in ...` 변수 이름이 `PATH`와 연결(tied)돼 있어 이후 `curl`·`git`이 "command not found"가 됨 → 반복문 변수 이름을 `path`로 쓰지 않는다
-- **게시판 방향(2026-12-11, 설계 논의 단계, 코드 없음)**: 상세는 `.claude/agents/planner.md`에도 있다
+- **게시판 방향(2026-12-11, 설계 단계에서 정한 것, 구현 진행은 바로 아래 항목)**: 상세는 `.claude/agents/planner.md`에도 있다
   - 결정(사용자): MVP는 **자유 글**, 익명 없이 **닉네임**, 백엔드는 **Supabase(Postgres)**. 로그인은 **구글 SSO + 첫 로그인 때 닉네임 설정**으로 간다. 이메일·비밀번호 가입은 만들지 않는다
   - 로그인 논의 경과: 사용자는 예전에 구글 SSO로 익명 커뮤니티를 만들어 카카오톡·스레드로 홍보했는데 SSO 로그인이 안 돼 유입이 막혔다고 했다. Claude가 인앱 브라우저 차단이 원인이라고 추정했으나, 사용자가 **같은 구글 SSO를 카카오톡·스레드에서 직접 시험해 되는 것을 확인**했다(2026-12-11). 예전에 안 된 이유와 지금 되는 이유는 확인 못 함. 다시 막힐 수 있어 아이폰·안드로이드로 확인해 두는 것이 좋다(사용자가 확인한 폰 종류는 기록 없음). 카카오 로그인은 써 본 적 없어 MVP 이후 시험 후보
   - 도구: Supabase + `supabase-js`(+ Next 서버용 `@supabase/ssr`)로 기울었다. Prisma 안은 로그인·권한(RLS)을 우회하게 되고 직접 로그인을 짜야 해서 약하다고 설명했으나 **사용자가 최종 확정하지는 않음**. 의존성 설치 전에 사용자 확인 필요
   - 테이블 초안: `profiles`(닉네임 중복 불가), `posts`(삭제는 삭제 표시), `reports`(신고 쌓기만). 권한은 DB의 RLS(읽기 누구나, 쓰기 로그인한 본인, 삭제 본인 글). 댓글은 MVP에서 제외
   - 작업 순서 초안: Supabase 설정 → 구글 로그인·닉네임 → 목록·상세 읽기 → 글쓰기·삭제·권한 → 신고·도배 제한. 구현은 사용자 직접(힌트만), 기존 `/board`는 UI 프로토타입
   - 확인 못 한 것: Supabase 무료 등급의 일시 정지 조건·용량, 구글·카카오 로그인 설정 방법, 스토어의 사용자 글(신고·차단·계정 삭제)·Apple 로그인 요건(기억 기준, 공식 문서 미확인), 도배 제한 방식. 사용자가 이 설계안 전체에 "진행" 답을 한 것은 아니고, planner.md와 이 기록을 요청했다
+- **게시판 구현 1차: 구글 로그인·닉네임 테이블(2026-12-11, `f4846c2`·`e9b3e09`·`955797a`·`c048f32`·`97a5c01`, 푸시 안 함)**
+  - 진행 방식 변경: 처음엔 "힌트만" 줬으나 사용자가 "이렇게 알려주고 어떻게 코딩해"라고 해서, **라이브러리 연결 코드(callback·middleware 등 공식 형태가 정해진 틀)는 Claude가 완성 코드와 줄별 설명을 주고, 게시판 자체(글·화면·권한 설계)는 사용자가 직접** 쓰기로 정함. 이해 확인 질문을 1~2개씩 함
+  - Supabase 프로젝트 생성(Free). 지역·무료 등급의 일시 정지 조건·용량은 사용자가 알려주지 않아 **미확인**. 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(화면 이름이 `anon` → `publishable`로 바뀜), `secret` 키는 쓰지 않음. 처음에 Claude가 예시로 적은 `(Project URL)` 문구가 그대로 값에 들어가 `Invalid supabaseUrl` 오류가 났음(값 모양을 가려서 확인해 찾음)
+  - 구글 설정: OAuth 클라이언트는 **웹 애플리케이션** 유형(데스크톱 앱은 리디렉션 설정이 달라 안 됨), 승인된 리디렉션 URI는 Supabase의 Callback URL(`.../auth/v1/callback`), 승인된 JavaScript 원본은 `localhost:3000`·Vercel 주소를 넣음(필요 여부는 확인 못 함, 넣어도 해 없다고 판단). **OAuth 동의 화면은 "테스트" 상태로 본인 계정만 테스트 사용자에 등록 → 일반 사용자에게 열기 전에 "프로덕션으로 게시"로 바꿔야 함(안 바꾸면 외부 사용자 로그인 불가)**. Supabase에서 Google 토글을 켜지 않아 `Unsupported provider: provider is not enabled`가 났고 켜서 해결
+  - 설치: `@supabase/supabase-js`, `@supabase/ssr`(0.12.7). 설치된 타입 정의를 읽고 확인한 것: 서버 클라이언트는 `getAll`·`setAll` 둘 다 구현(옛 `get/set/remove`는 폐기 예정), 요청마다 새로 만듦, 서버에서는 `getSession` 대신 `getUser`, middleware의 `setAll(cookiesToSet, headers)`는 캐시 금지 헤더도 응답에 붙임
+  - 파일: `lib/supabase/client.ts`(`createBrowserClient`), `lib/supabase/server.ts`(`createServerClient` + `cookies()`), `middleware.ts`(토큰 갱신, matcher는 `/board`·`/auth`만이라 홈·결과·순위 정적 캐싱에 영향 없음), `app/auth/callback/route.ts`(코드 → 세션 교환, `next`는 `startsWith("/")` 검사 후 `origin`을 붙여 이동), `components/boardPage/botton/LoginButton.tsx`(로그인·로그아웃·상태 표시, `/board`에 임시 배치). 기존 `GridSection`(프로토타입)은 삭제
+  - 겪은 오류와 배운 것(면접 소재): ① `client.ts`를 `supabase-js`의 `createClient`로 만들면 로그인 정보가 localStorage에 저장돼 **서버가 로그인 상태를 못 읽음** → `@supabase/ssr`의 `createBrowserClient`로 쿠키 저장 ② `server.ts`를 모듈 맨 위에서 `export const`로 만들면 요청 사이에 쿠키가 공유되고 `cookies()`가 요청 밖에서 불림 → 함수로 감싸 요청마다 생성 ③ 환경 변수 이름 오타(`ANON_KEY`) ④ `setAll` 인자는 객체가 아니라 배열(`Object.entries`는 `tsc` 오류) ⑤ 로그인 상태를 서버 공통 위치(`layout`)에서 읽으면 모든 페이지가 동적으로 바뀌어 지금까지의 정적 캐싱이 무의미해짐 → 메뉴의 로그인 표시는 클라이언트에서, 서버가 읽는 곳은 게시판 쪽만
+  - Claude가 한 설명 정정: callback의 `//` 검사는 `${origin}`을 앞에 붙이는 지금 코드에서는 사실상 필수가 아니고(`//evil.com`도 `origin//evil.com`이 됨), 진짜 막는 것은 `startsWith("/")`(없으면 `.evil.com` 같은 값이 `localhost:3000.evil.com`이 됨). 두 겹으로 두기로 함
+  - **확인한 것(개발 서버, 사용자 직접)**: 버튼 → 구글 → `/board` 복귀, `sb-…-auth-token` 쿠키 생성, 새로고침 후 유지, 로그아웃(`구글로 로그인`으로 바뀜), 재로그인 후 복귀. 카카오톡·스레드 인앱 브라우저 로그인은 앞서 사용자가 확인. **확인 못 한 것**: 배포 환경, 아이폰·안드로이드별 차이, 정적 페이지가 여전히 정적인지(`next build` 결과), 로그인 상태 표시의 깜빡임
+  - `profiles` 테이블(Supabase SQL Editor로 실행, **SQL은 아직 저장소에 없음** → `docs/`에 모아 두기를 제안했으나 사용자 결정 대기): `id`(`auth.users` 참조, 삭제 시 함께 삭제), `nickname`(정규식 `^[가-힣a-zA-Z0-9]{2,12}$` 체크), `created_at`, **`lower(nickname)` 유니크 인덱스**(대소문자 무시 중복 불가), RLS 켬. 정책은 select 누구나, insert는 `authenticated`이고 `auth.uid() = id`. **update·delete 정책과 권한은 일부러 없음 → 닉네임 변경 불가를 DB에서 강제**. 사용자가 실행을 두 번 눌러 "already exists" 오류가 났고, 확인 쿼리 결과(행 0, RLS true, 정책 2, 인덱스 1)는 사용자가 "잘 나온다"고만 답해 Claude가 값을 직접 보지는 못함
+  - **테이블 권한(GRANT) 문제**: 만든 직후 로그인 없이 REST로 읽기·쓰기를 시험하니 전부 `42501 permission denied for table profiles`(401). RLS가 아니라 `anon`·`authenticated` 역할에 테이블 권한이 없어서였음(SQL로 만든 테이블에 자동으로 안 붙음, 원인은 설정 때문으로 보이나 확인 못 함). `grant select ... to anon, authenticated`, `grant insert ... to authenticated`만 실행. 재시험: 읽기 `[]`(200), 쓰기·수정·삭제 401 거절. 응답 안내가 권한 부여 대상으로 `anon`을 제시했지만 따르지 않음
+  - **로그인한 상태의 시험은 못 함**: 본인 id로 insert 성공, 남의 id로 거절, 규칙 위반 닉네임(1자·13자·특수문자) 거절, 대소문자만 다른 중복 거절은 닉네임 저장 화면을 만든 뒤 확인해야 함
+  - 결정(사용자): 닉네임 2~12자, 한글·영문·숫자만, **변경 불가**. 닉네임 입력은 팝업이 아니라 **별도 페이지 `/onboarding`**(A안). 로그인 진입점은 navbar 로그인 버튼 + 게시판에서 글쓰기·좋아요·댓글 시 "로그인하세요" 팝업(공용 컴포넌트, 좋아요·댓글은 MVP 밖)
+  - 진행 중(미커밋): `lib/utils/safeNext.ts`(`getSafeNext`, `/`·`//`·`/\` 검사), `app/auth/callback/route.ts` 수정(로그인 직후 `profiles`에 내 행이 없으면 `/onboarding?next=…`로 이동, 있으면 `next`로), `app/(site)/onboarding/page.tsx`는 빈 자리표시자(`OnboardingPage` 문구만). **`middleware.ts`의 matcher에 `/onboarding`을 추가하라고 안내했으나 아직 반영 안 됨**. `tsc --noEmit`은 통과. `/onboarding`이 없는 `profiles`로 이동하는 흐름은 실행해 보지 않음
+  - 남은 것: `/onboarding` 서버 페이지(로그인 안 했으면 `/board`, 프로필 있으면 `next`로 돌려보냄)와 닉네임 폼(검증·저장·`23505` 중복·`23514` 규칙 위반 안내), navbar 로그인 버튼(상태 확인 전 깜빡임 처리), "로그인하세요" 팝업, `posts`·`reports` 테이블과 RLS, 글 목록·상세·글쓰기·삭제, 신고, 도배 제한, 닉네임 없는 사용자의 글쓰기 차단(`posts.author_id`를 `profiles`에 연결하는 안), `LoginButton`의 임시 이메일 표시는 닉네임으로 교체(**이메일이 보이는 현재 버전은 푸시하지 않기**), 폴더 이름 `botton` → `button`
+  - 출시 전 점검: 동의 화면 게시, 스토어의 사용자 글 요건(신고·차단·계정 삭제)과 Apple 로그인 요건(기억 기준, 공식 문서 미확인), Supabase 무료 등급 한도, 카카오 로그인 시험(미사용), Vercel 환경 변수에 Supabase 두 값 추가와 Supabase Redirect URLs에 배포 주소 등록
 - OpenF1 라이브 제한(2026-12-04 관찰): 세션 시작 약 20분 전부터 `401`(문구: 라이브 세션 중에는 과거 세션까지 인증 사용자만). FP2 종료 후 6분 넘게도 `401`이어서 "세션 종료 즉시 풀림"은 확인되지 않음(해제 시점 미확인). f1-boxbox.com은 FP2 종료 직후 결과를 보여주는데 출처는 확인하지 못함(푸터엔 레이스 데이터 F1DB, CC BY 4.0 표기; 스틴트·팀 라디오 탭이 있어 OpenF1 사용 가능성만 추정)
 
 - **논의 중(미결정, 2026-12-04)**: 사용자가 "스토어 출시 직전까지 기능을 만들고, 이용 조건·재배포·권리 점검은 기능을 다 만든 뒤에 하자"고 제안했고 Claude는 동의하되 **나중에 하면 되돌릴 일이 커지는 것**(이미지 방향, 데이터 출처·서버 구조, 뉴스 출처)은 미리 정하자고 함. 사용자가 "나중에 해도 되는 것과 되돌릴 일이 커지는 것" 주제로 돌아가자고 한 상태라 위 세 가지를 정하는 대화가 남아 있다(이미지부터 시작을 제안함)
