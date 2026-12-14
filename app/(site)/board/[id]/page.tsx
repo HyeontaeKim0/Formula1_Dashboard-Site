@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import BoardDetailClient from "@/components/boardPage/boardDetailClient/BoardDetailClient";
 import DeleteButton from "@/components/boardPage/button/DeleteButton";
-
+import PostEditor from "@/components/boardPage/postEditor/PostEditor";
 export default async function BoardDetailPage({
   params,
 }: {
@@ -31,14 +31,15 @@ export default async function BoardDetailPage({
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       {/* 뒤로 가기 */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col gap-2  ">
         <Link href="/board" className="text-black flex items-center gap-2">
           <ArrowLeftIcon className="w-4 h-4" />
           <span className="text-sm">목록으로</span>
         </Link>
-        <div>{isOwner && <DeleteButton postId={post.id} />}</div>
+        <PostEditor post={post} isOwner={isOwner}>
+          <BoardDetailClient post={post} />
+        </PostEditor>
       </div>
-      <BoardDetailClient post={post} />
     </div>
   );
 }

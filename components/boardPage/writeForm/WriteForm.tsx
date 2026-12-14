@@ -4,9 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function WriteForm() {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+export default function WriteForm({
+  post,
+  onDone,
+}: {
+  post?: { id: number; title: string; content: string };
+  onDone?: () => void;
+}) {
+  const [title, setTitle] = useState(post?.title ?? "");
+  const [content, setContent] = useState(post?.content ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -20,16 +26,21 @@ export default function WriteForm() {
 
     setMessage("");
     setSaving(true);
-    const { error } = await createClient()
-      .from("posts")
-      .insert({ title, content });
+    const supabase = createClient();
+    const { data, error } = post
+      ? await supabase
+          .from("posts")
+          .update({ title, content })
+          .eq("id", post.id)
+          .select("id")
+      : await supabase.from("posts").insert({ title, content }).select("id");
 
-    if (error) {
+    if (error || !data?.length) {
       console.error(error);
       setMessage(
-        error.message === "limit_minute"
+        error?.message === "limit_minute"
           ? "글은 1분에 한 번만 쓸 수 있어요."
-          : error.message === "limit_day"
+          : error?.message === "limit_day"
             ? "하루에 쓸 수 있는 글은 20개예요."
             : "저장하지 못했어요.",
       );
@@ -37,8 +48,9 @@ export default function WriteForm() {
       return;
     }
 
-    router.push("/board");
     router.refresh();
+    if (post) onDone?.();
+    else router.push("/board");
   };
 
   return (
@@ -68,6 +80,13 @@ export default function WriteForm() {
         className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 mt-4 w-full"
       >
         {saving ? "저장 중..." : "저장"}
+      </button>
+      <button
+        type="button"
+        onClick={onDone}
+        className="bg-gray-200 text-black px-4 py-2 rounded-md hover:bg-gray-300 mt-4 w-full"
+      >
+        취소
       </button>
       {message && <p className="text-red-500 text-sm">{message}</p>}
     </form>

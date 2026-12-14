@@ -6,7 +6,7 @@
 
 - Jolpica(Ergast 호환)·OpenF1 API 기반 F1 정보 대시보드. 일정·결과·순위는 주로 Jolpica, 연습 주행 기록 등은 OpenF1 (개인 포트폴리오 프로젝트, 1인 개발)
 - Next.js 14 App Router, TypeScript, Tailwind CSS, Recharts
-- 주요 페이지: `/` 홈, `/news`·`/news/[id]`(로컬 전용, 배포에서는 숨김), `/result`, `/schedule`, `/standings`, `/driverChart`, `/board`(게시판 구현 중, 지금은 구글 로그인 확인용 버튼만 있음), `/onboarding`(닉네임 입력, 빈 페이지)
+- 주요 페이지: `/` 홈, `/news`·`/news/[id]`(로컬 전용, 배포에서는 숨김), `/result`, `/schedule`, `/standings`, `/driverChart`, `/board`·`/board/write`·`/board/[id]`(자유 게시판, Supabase), `/onboarding`(닉네임 입력)
 - 데이터 조회는 `lib/api/*`에 있고, 서버 컴포넌트에서 `fetch(..., { next: { revalidate: 3600 } })`로 캐싱
 - 드라이버·팀 한글명/색상/로고 매핑은 `lib/utils/driverUtils.ts`
 
@@ -357,6 +357,15 @@ AI 기능은 이 작업과 모바일 확인이 끝난 뒤 고도화 단계로 �
   - 진행 중(미커밋): `lib/utils/safeNext.ts`(`getSafeNext`, `/`·`//`·`/\` 검사), `app/auth/callback/route.ts` 수정(로그인 직후 `profiles`에 내 행이 없으면 `/onboarding?next=…`로 이동, 있으면 `next`로), `app/(site)/onboarding/page.tsx`는 빈 자리표시자(`OnboardingPage` 문구만). **`middleware.ts`의 matcher에 `/onboarding`을 추가하라고 안내했으나 아직 반영 안 됨**. `tsc --noEmit`은 통과. `/onboarding`이 없는 `profiles`로 이동하는 흐름은 실행해 보지 않음
   - 남은 것: `/onboarding` 서버 페이지(로그인 안 했으면 `/board`, 프로필 있으면 `next`로 돌려보냄)와 닉네임 폼(검증·저장·`23505` 중복·`23514` 규칙 위반 안내), navbar 로그인 버튼(상태 확인 전 깜빡임 처리), "로그인하세요" 팝업, `posts`·`reports` 테이블과 RLS, 글 목록·상세·글쓰기·삭제, 신고, 도배 제한, 닉네임 없는 사용자의 글쓰기 차단(`posts.author_id`를 `profiles`에 연결하는 안), `LoginButton`의 임시 이메일 표시는 닉네임으로 교체(**이메일이 보이는 현재 버전은 푸시하지 않기**), 폴더 이름 `botton` → `button`
   - 출시 전 점검: 동의 화면 게시, 스토어의 사용자 글 요건(신고·차단·계정 삭제)과 Apple 로그인 요건(기억 기준, 공식 문서 미확인), Supabase 무료 등급 한도, 카카오 로그인 시험(미사용), Vercel 환경 변수에 Supabase 두 값 추가와 Supabase Redirect URLs에 배포 주소 등록
+- **게시판 MVP(2026-12-14, `04e5014`~`5acb034`, 푸시됨, 구현은 주로 사용자, 연결 코드는 Claude가 예시 제공)**: DB 설정 SQL은 `docs/supabase.sql`
+  - 흐름: 구글 로그인 → 닉네임(`/onboarding`) → 글쓰기(`/board/write`) → 목록(`/board`, 최신 20개) → 상세(`/board/[id]`) → 본인 글 삭제. 로그아웃 상태에서 "글쓰기"를 누르면 로그인 팝업(`LoginPopup`, Radix Themes `Dialog`, `next`를 받아 재사용 가능)
+  - 결정: 제목 1~50자·본문 1~2000자, 글 수정 없음, 삭제는 삭제 표시(`deleted_at`, 되살리기 불가), `posts.author_id` → `profiles`(닉네임 없으면 DB가 거절), 작성자·시각은 DB가 채움
+  - 도배 제한: 1분에 1개, 24시간에 20개, DB 트리거. 브라우저가 DB에 직접 저장하므로 화면·Next 서버 제한은 건너뛸 수 있기 때문. 삭제한 글도 세고, advisory lock으로 같은 작성자의 동시 요청을 줄 세움
+  - 서버/클라이언트 구분: 읽기와 로그인 검사는 서버 컴포넌트(`lib/supabase/server`), 저장·삭제는 클라이언트(`lib/supabase/client`). 화면에서 버튼을 숨기는 것은 편의이고 실제 차단은 DB 권한
+  - 겪은 오류와 배운 것(면접 소재): ① Vercel에 환경 변수가 없어 배포 `/board`가 500(`MIDDLEWARE_INVOCATION_FAILED`) ② 배포별 주소(`…-hts-projects-….vercel.app`)에서 로그인하면 Redirect URLs에 없어 Site URL(`localhost`)로 돌아감 → 대표 주소 사용 ③ `insert()`는 `.select()` 없이는 데이터를 돌려주지 않아 성공 처리 분기에 못 들어감 ④ 타입 정보 없는 Supabase는 `profiles` 조인을 배열로 추측 → `overrideTypes` ⑤ 시각 표시에 `timeZone: "Asia/Seoul"` 지정(Vercel 서버는 UTC) ⑥ 클라이언트 파일이 서버용 클라이언트를 import하면 `next/headers` 빌드 오류 ⑦ 서버 컴포넌트는 클라이언트 컴포넌트에 함수를 props로 넘길 수 없음 ⑧ Next 14의 클라이언트 라우터 캐시 때문에 저장·삭제 뒤 `router.refresh()` 사용(캐시로 옛 목록이 보이는 것은 직접 재현하지 않음)
+  - 확인: 로그인 안 한 상태의 `posts` 읽기 200, 쓰기·수정·삭제 401(REST 직접 호출). 로그인 상태의 닉네임 저장·글쓰기·삭제·로그인 팝업·1분 제한은 사용자 확인. `tsc --noEmit` 통과. **확인 못 한 것**: 남의 글 삭제 시도 거절, 삭제 글 되살리기 거절, 길이 제한의 DB 거절, 하루 20개 제한, 동시 요청, 배포에서의 글쓰기·삭제, `next build`
+  - 남은 것: **신고는 나중에**(사용자 결정. 설계안: `reports` 테이블, 글당 1인 1회, 로그인 사용자는 넣기만, 읽기 불가, 사유·자동 숨김 없음), navbar 로그인 버튼, 화면 디자인(사용자 직접), 더 보기, 글 수정, 댓글. 공개 전: 구글 OAuth 동의 화면 게시(지금 "테스트"라 본인 계정만), Supabase Site URL을 배포 주소로 변경(했는지 미확인), 무료 등급 한도 확인
+
 - OpenF1 라이브 제한(2026-12-04 관찰): 세션 시작 약 20분 전부터 `401`(문구: 라이브 세션 중에는 과거 세션까지 인증 사용자만). FP2 종료 후 6분 넘게도 `401`이어서 "세션 종료 즉시 풀림"은 확인되지 않음(해제 시점 미확인). f1-boxbox.com은 FP2 종료 직후 결과를 보여주는데 출처는 확인하지 못함(푸터엔 레이스 데이터 F1DB, CC BY 4.0 표기; 스틴트·팀 라디오 탭이 있어 OpenF1 사용 가능성만 추정)
 
 - **논의 중(미결정, 2026-12-04)**: 사용자가 "스토어 출시 직전까지 기능을 만들고, 이용 조건·재배포·권리 점검은 기능을 다 만든 뒤에 하자"고 제안했고 Claude는 동의하되 **나중에 하면 되돌릴 일이 커지는 것**(이미지 방향, 데이터 출처·서버 구조, 뉴스 출처)은 미리 정하자고 함. 사용자가 "나중에 해도 되는 것과 되돌릴 일이 커지는 것" 주제로 돌아가자고 한 상태라 위 세 가지를 정하는 대화가 남아 있다(이미지부터 시작을 제안함)
