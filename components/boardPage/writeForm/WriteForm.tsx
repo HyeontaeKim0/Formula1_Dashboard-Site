@@ -26,7 +26,13 @@ export default function WriteForm() {
 
     if (error) {
       console.error(error);
-      setMessage("저장하지 못했어요.");
+      setMessage(
+        error.message === "limit_minute"
+          ? "글은 1분에 한 번만 쓸 수 있어요."
+          : error.message === "limit_day"
+            ? "하루에 쓸 수 있는 글은 20개예요."
+            : "저장하지 못했어요.",
+      );
       setSaving(false);
       return;
     }
