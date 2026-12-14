@@ -106,3 +106,37 @@ $$;
 create trigger posts_limit
   before insert on public.posts
   for each row execute function public.check_post_limit();
+
+
+-- 4. 글 수정 --------------------------------------------------------------
+
+alter table public.posts add column updated_at timestamptz;
+
+create or replace function public.set_post_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+-- 제목이나 본문이 실제로 바뀐 경우에만 기록. updated_at은 grant를 주지 않아 브라우저가 못 넣는다
+create trigger posts_updated_at
+  before update on public.posts
+  for each row
+  when (old.title is distinct from new.title
+        or old.content is distinct from new.content)
+  execute function public.set_post_updated_at();
+
+-- 2번의 "삭제 표시만" 정책을 "수정과 삭제 표시"로 바꾼다
+drop policy "본인 글에 삭제 표시만 할 수 있다" on public.posts;
+
+create policy "삭제 안 된 본인 글은 고칠 수 있다"
+  on public.posts for update to authenticated
+  using ((select auth.uid()) = author_id and deleted_at is null)
+  with check ((select auth.uid()) = author_id);
+
+grant update (title, content) on public.posts to authenticated;
