@@ -27,7 +27,7 @@ export default async function BoardPage() {
         <LoginButton />
       </div>
       <div className="flex flex-col gap-4">
-        <ul>
+        <div>
           {posts?.map((post) => (
             <Link
               key={post.id}
@@ -51,7 +51,7 @@ export default async function BoardPage() {
               </div>
             </Link>
           ))}
-        </ul>
+        </div>
 
         {posts.length === 0 && <p>아직 글이 없어요.</p>}
       </div>
