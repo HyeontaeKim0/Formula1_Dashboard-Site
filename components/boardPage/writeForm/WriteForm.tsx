@@ -48,9 +48,13 @@ export default function WriteForm({
       return;
     }
 
-    router.refresh();
-    if (post) onDone?.();
-    else router.push("/board");
+    if (post) {
+      router.refresh(); // 지금 화면(상세)을 다시 읽기
+      onDone?.();
+    } else {
+      router.push("/board"); // 먼저 이동하고
+      router.refresh(); // 도착한 목록을 다시 읽기
+    }
   };
 
   return (
@@ -83,7 +87,7 @@ export default function WriteForm({
       </button>
       <button
         type="button"
-        onClick={onDone}
+        onClick={() => (post ? onDone?.() : router.push("/board"))}
         className="bg-gray-200 text-black px-4 py-2 rounded-md hover:bg-gray-300 mt-4 w-full"
       >
         취소
