@@ -36,27 +36,33 @@ export default function WriteForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div>
+      <div className="flex flex-col gap-2">
         <label htmlFor="title">제목</label>
         <input
           type="text"
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          className="border border-gray-300 rounded-md p-2"
         />
       </div>
-      <div>
+      <div className="flex flex-col gap-2">
         <label htmlFor="content">내용</label>
         <textarea
           id="content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          className="border border-gray-300 rounded-md p-2"
         />
       </div>
-      <button type="submit" disabled={saving}>
+      <button
+        type="submit"
+        disabled={saving}
+        className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 mt-4 w-full"
+      >
         {saving ? "저장 중..." : "저장"}
       </button>
-      {message && <p className="text-red-500">{message}</p>}
+      {message && <p className="text-red-500 text-sm">{message}</p>}
     </form>
   );
 }
