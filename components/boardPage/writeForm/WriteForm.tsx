@@ -32,6 +32,7 @@ export default function WriteForm() {
     }
 
     router.push("/board");
+    router.refresh();
   };
 
   return (
