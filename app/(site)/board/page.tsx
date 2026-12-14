@@ -1,4 +1,4 @@
-import LoginButton from "@/components/boardPage/botton/LoginButton";
+import LoginButton from "@/components/boardPage/button/LoginButton";
 
 export default function BoardPage() {
   return (
