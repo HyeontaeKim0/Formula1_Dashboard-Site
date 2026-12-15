@@ -557,54 +557,6 @@ export const getConstructorTeamColor = (team_name: string) => {
   }
 };
 
-export const getTeamLogoUrl = (driver_number: number | null | undefined) => {
-  if (driver_number == null) {
-    return "";
-  }
-  switch (driver_number) {
-    case 3:
-    case 22:
-    case 33:
-    case 6:
-      return RedBullLogo.src;
-    case 12:
-    case 63:
-      return MercedesLogo.src;
-    case 1:
-    case 4:
-    case 81:
-      return McLarenLogo.src;
-    case 44:
-    case 16:
-      return FerrariLogo.src;
-    case 55:
-    case 23:
-      return WilliamsLogo.src;
-    case 14:
-    case 18:
-      return AstonMartinLogo.src;
-    case 51:
-    case 87:
-      return HaasLogo.src;
-    case 5:
-    case 27:
-      return AudiLogo.src;
-    case 10:
-    case 43:
-      return AlpineLogo.src;
-    case 41:
-    case 36:
-    case 30:
-      return RacingBullsLogo.src;
-
-    case 11:
-    case 77:
-      return CadillacLogo.src;
-    default:
-      return "";
-  }
-};
-
 export const getConstructorTeamLogoUrl = (team_name: string) => {
   switch (team_name) {
     case "Red Bull Racing":

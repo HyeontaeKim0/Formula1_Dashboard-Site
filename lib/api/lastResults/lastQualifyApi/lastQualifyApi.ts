@@ -32,11 +32,9 @@ interface QualifyResultItem {
   team: ReturnType<typeof toLegacyTeam>;
 }
 
-// RaceResults는 races.qualyResults, driverChart는 qualyResults를 읽어서 둘 다 제공
 interface LastQualifyResult {
   raceId: string;
   raceName: string;
-  qualyResults: QualifyResultItem[];
   races: { qualyResults: QualifyResultItem[] };
 }
 
@@ -62,19 +60,6 @@ export async function fetchLastQualifyResult(
   return {
     raceId: `${race.round}`,
     raceName: race.raceName,
-    qualyResults,
     races: { qualyResults },
   };
-}
-
-// 에러를 null로 바꾸는 안전판: 기존 호출처용
-export async function getLastQualifyResult(
-  round = "last"
-): Promise<LastQualifyResult | null> {
-  try {
-    return await fetchLastQualifyResult(round);
-  } catch (error) {
-    console.error("Error fetching last qualify result:", error);
-    return null;
-  }
 }

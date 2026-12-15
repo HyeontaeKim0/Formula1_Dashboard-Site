@@ -43,7 +43,6 @@ npm start
 | `/` | 홈 — 다가오는 레이스, 포디움, 최근 레이스 결과 |
 | `/schedule` | 시즌 일정 — 다가오는 레이스 및 세션(FP, Qualifying, Sprint, Race) |
 | `/standings` | 챔피언십 순위 — 드라이버 / 컨스트럭터 |
-| `/driverChart` | 드라이버별 시즌 성적 차트 (Recharts) |
 | `/board` | 커뮤니티 게시판 (UI 프로토타입) |
 
 ## 주요 기능
@@ -55,7 +54,6 @@ npm start
 - 🏁 **최근 레이스 결과** — Race / Qualifying / Sprint / Practice 탭 전환
 - 📊 **챔피언십 순위** — 드라이버·컨스트럭터 순위 및 프로그레스 바
 - 👤 **드라이버 목록** — OpenF1 API 연동, 한글 이름·팀·국적 표시
-- 📈 **드라이버 성적 차트** — 라운드별 순위·포인트 추이
 - 🌐 **한글화** — 드라이버/팀 이름, 국가 코드 한글 변환
 
 ### 개발 중 / Coming Soon
@@ -75,7 +73,6 @@ formula1_Dashboard/
 │       ├── page.tsx                  # 홈
 │       ├── schedule/page.tsx         # 일정
 │       ├── standings/page.tsx        # 순위
-│       ├── driverChart/              # 드라이버 차트
 │       └── board/page.tsx            # 커뮤니티
 ├── components/
 │   ├── common/                       # 공통 컴포넌트
@@ -91,8 +88,6 @@ formula1_Dashboard/
 │   ├── schedulePage/                 # 일정
 │   ├── standingsPage/                # 순위
 │   │   └── championshipStandings/
-│   ├── driverChart/
-│   │   └── DriverRankChart.tsx
 │   └── boardPage/
 │       └── gridSection/GridSection.tsx
 ├── lib/
@@ -104,8 +99,7 @@ formula1_Dashboard/
 │       ├── currentDriverChampion/
 │       ├── currentCustrutor/
 │       ├── lastestMeeting/
-│       ├── sessionResultApi/
-│       └── driverResultChartData/
+│       └── sessionResultApi/
 ├── assets/img/                       # 정적 이미지 (car, circuit, driverProfile, flag, logo, teamLogo)
 ├── package.json
 ├── tailwind.config.ts
@@ -143,7 +137,6 @@ formula1_Dashboard/
 
 ### Phase 11–14: 추가 기능
 
-- 드라이버 성적 차트 페이지 (`/driverChart`, Recharts)
 - 일정·순위 독립 페이지 분리 (`/schedule`, `/standings`)
 - 커뮤니티 게시판 UI 프로토타입 (`/board`)
 

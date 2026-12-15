@@ -65,7 +65,7 @@ export async function fetchLastestMeeting(): Promise<LastestMeeting | null> {
   };
 }
 
-// 에러를 null로 바꾸는 안전판: driverChart 등 기존 호출처용
+// 에러를 null로 바꾸는 안전판: AI tool 호출용
 export async function getLastestMeeting(): Promise<LastestMeeting | null> {
   try {
     return await fetchLastestMeeting();
