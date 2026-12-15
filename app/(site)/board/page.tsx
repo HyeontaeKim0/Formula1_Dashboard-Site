@@ -1,4 +1,3 @@
-import LoginButton from "@/components/boardPage/button/LoginButton";
 import WriteButton from "@/components/boardPage/button/WriteButton";
 
 import { createClient } from "@/lib/supabase/server";
@@ -9,13 +8,18 @@ interface Post {
   title: string;
   created_at: string;
   profiles: { nickname: string };
+  post_likes: { count: number }[]; // 세어 온 값은 [{ count: 3 }] 모양이다
+  comments: { count: number }[];
 }
 
 export default async function BoardPage() {
   const { data: posts, error } = await createClient()
     .from("posts")
-    .select("id, title, created_at, profiles(nickname)")
+    .select(
+      "id, title, created_at, profiles!author_id(nickname), post_likes(count), comments(count)",
+    )
     .is("deleted_at", null)
+    .filter("comments.deleted_at", "is", null) // 삭제한 댓글은 세지 않는다
     .order("created_at", { ascending: false })
     .limit(20)
     .overrideTypes<Post[], { merge: false }>();
@@ -48,6 +52,10 @@ export default async function BoardPage() {
                       timeZone: "Asia/Seoul",
                     })}
                   </time>
+                  <p className="text-sm text-gray-500 mt-5">
+                    ♥ {post.post_likes[0]?.count ?? 0} · 댓글{" "}
+                    {post.comments[0]?.count ?? 0}
+                  </p>
                 </div>
               </div>
             </Link>

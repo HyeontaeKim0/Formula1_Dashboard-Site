@@ -7,10 +7,12 @@ export default function LoginPopup({
   open,
   onOpenChange,
   next,
+  description = "글을 쓰려면 먼저 로그인해 주세요.",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   next: string;
+  description?: string;
 }) {
   const handleLogin = async () => {
     await createClient().auth.signInWithOAuth({
@@ -25,9 +27,7 @@ export default function LoginPopup({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content maxWidth="360px">
         <Dialog.Title>로그인이 필요해요</Dialog.Title>
-        <Dialog.Description>
-          글을 쓰려면 먼저 로그인해 주세요.
-        </Dialog.Description>
+        <Dialog.Description>{description}</Dialog.Description>
         <Flex gap="3" mt="4" justify="end">
           <Dialog.Close>
             <Button variant="soft" color="gray">

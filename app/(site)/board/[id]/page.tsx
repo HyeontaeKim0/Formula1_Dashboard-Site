@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import BoardDetailClient from "@/components/boardPage/boardDetailClient/BoardDetailClient";
+import LikeButton from "@/components/boardPage/button/LikeButton";
 import CommentSection from "@/components/boardPage/comment/CommentSection";
 import DeleteButton from "@/components/boardPage/button/DeleteButton";
 import PostEditor from "@/components/boardPage/postEditor/PostEditor";
@@ -21,7 +22,7 @@ export default async function BoardDetailPage({
   const supabase = createClient();
   const { data: post } = await supabase
     .from("posts")
-    .select("*, profiles(nickname)")
+    .select("*, profiles!author_id(nickname)")
     .eq("id", id)
     .is("deleted_at", null)
     .single();
@@ -33,6 +34,20 @@ export default async function BoardDetailPage({
     data: { user },
   } = await supabase.auth.getUser();
   const isOwner = user?.id === post.author_id;
+
+  // 좋아요 개수와, 내가 이미 눌렀는지
+  const { count: likeCount } = await supabase
+    .from("post_likes")
+    .select("*", { count: "exact", head: true })
+    .eq("post_id", id);
+  const { data: myLike } = user
+    ? await supabase
+        .from("post_likes")
+        .select("post_id")
+        .eq("post_id", id)
+        .eq("user_id", user.id)
+        .maybeSingle()
+    : { data: null };
 
   const { data: comments, error: commentsError } = await supabase
     .from("comments")
@@ -54,6 +69,12 @@ export default async function BoardDetailPage({
         <PostEditor post={post} isOwner={isOwner}>
           <BoardDetailClient post={post} />
         </PostEditor>
+        <LikeButton
+          postId={post.id}
+          initialLiked={!!myLike}
+          initialCount={likeCount ?? 0}
+          isLoggedIn={!!user}
+        />
         {commentsError ? (
           <p className="mt-10 text-sm text-red-600">댓글을 불러오지 못했어요.</p>
         ) : (

@@ -245,3 +245,41 @@ create trigger comments_clear_on_delete
   for each row
   when (new.deleted_at is not null)
   execute function public.clear_deleted_comment();
+
+
+-- 6. 좋아요 ---------------------------------------------------------------
+
+create table public.post_likes (
+  post_id bigint not null references public.posts (id) on delete cascade,
+  user_id uuid not null default auth.uid()
+    references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  -- 같은 사람이 같은 글에 두 번 누를 수 없다
+  primary key (post_id, user_id)
+);
+
+alter table public.post_likes enable row level security;
+
+create policy "보이는 글의 좋아요는 누구나 읽는다"
+  on public.post_likes for select
+  using (exists (select 1 from public.posts p where p.id = post_id));
+
+create policy "본인 이름으로 삭제 안 된 글에만 누른다"
+  on public.post_likes for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id
+    and exists (
+      select 1 from public.posts p
+      where p.id = post_id and p.deleted_at is null
+    )
+  );
+
+create policy "본인 좋아요만 취소한다"
+  on public.post_likes for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- 취소는 삭제 표시 없이 줄을 지운다
+revoke all on public.post_likes from anon, authenticated;
+grant select on public.post_likes to anon, authenticated;
+grant insert (post_id) on public.post_likes to authenticated;
+grant delete on public.post_likes to authenticated;
