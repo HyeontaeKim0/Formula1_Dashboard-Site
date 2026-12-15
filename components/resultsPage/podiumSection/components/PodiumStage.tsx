@@ -2,19 +2,19 @@ import Image, { type StaticImageData } from "next/image";
 import type { PodiumDriver } from "@/lib/types/types";
 
 import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
-// 실험: 선수 사진이 없을 때 팀 색 재킷 외계인을 세운다(현재 6팀: 레드불, 맥라렌, 메르세데스, 페라리, 하스, 알핀)
-import gogglesBlue from "@/assets/img/mascot/goggles-blue.png";
-import gogglesOrange from "@/assets/img/mascot/goggles-orange.png";
-import gogglesTeal from "@/assets/img/mascot/goggles-teal.png";
-import gogglesRed from "@/assets/img/mascot/goggles-red.png";
+// 실험: 선수 사진이 없을 때 팀 색 외계인을 세운다(현재 6팀: 레드불, 맥라렌, 메르세데스, 페라리, 하스, 알핀)
+import capNavy from "@/assets/img/mascot/cap-navy.png";
+import capOrange from "@/assets/img/mascot/cap-orange.png";
+import capBlack from "@/assets/img/mascot/cap-black.png";
+import capRed from "@/assets/img/mascot/cap-red.png";
 import gogglesGray from "@/assets/img/mascot/goggles-gray.png";
 import gogglesPink from "@/assets/img/mascot/goggles-pink.png";
 
 const MASCOT_BY_TEAM: Record<string, StaticImageData> = {
-  레드불: gogglesBlue,
-  맥라렌: gogglesOrange,
-  메르세데스: gogglesTeal,
-  페라리: gogglesRed,
+  레드불: capNavy,
+  맥라렌: capOrange,
+  메르세데스: capBlack,
+  페라리: capRed,
   하스: gogglesGray,
   알핀: gogglesPink,
 };
@@ -57,10 +57,10 @@ function PodiumBanner({
       {driver.driverNumber != null && (
         <span
           aria-hidden
-          className={`pointer-events-none absolute right-[6%] top-1/2 -translate-y-1/2 select-none font-display font-extrabold italic leading-none [font-stretch:125%] ${
-            featured
-              ? "text-[10rem] sm:text-[13rem]"
-              : "text-[5.5rem] sm:text-[8rem]"
+          className={`pointer-events-none absolute ${isWinner ? "right-[10.5rem] sm:right-[15rem]" : "right-[6%]"} top-1/2 -translate-y-1/2 select-none font-display font-extrabold italic leading-none [font-stretch:125%] ${
+            isWinner
+              ? "text-[11rem] sm:text-[18rem]"
+              : "text-[10rem] sm:text-[13rem]"
           }`}
           style={{ color: darken(color, 40) }}
         >
@@ -71,8 +71,8 @@ function PodiumBanner({
       {/* 선수 컷아웃: 오른쪽 아래에 선다 */}
       {imageSrc && (
         <div
-          className={`absolute bottom-0 right-0 h-full ${
-            isWinner ? "w-[62%] sm:w-[55%]" : "w-[48%] sm:w-[44%]"
+          className={`absolute bottom-0 right-0 ${
+            isWinner ? "h-[90%] w-[55%] sm:w-[50%]" : "h-full w-[48%] sm:w-[44%]"
           }`}
         >
           <Image
