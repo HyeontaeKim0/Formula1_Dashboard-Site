@@ -49,12 +49,11 @@ export default function OnboardingForm({ next }: { next: string }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">OnboardingForm</h1>
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <label htmlFor="nickname" className="text-sm font-medium">
-              Nickname
+              닉네임
             </label>
             <input
               type="text"
