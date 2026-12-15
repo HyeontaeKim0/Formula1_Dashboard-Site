@@ -20,6 +20,12 @@ export default function Footer() {
           </div>
         </div>
 
+        <div className="mb-6 text-center text-xs text-gray-500">
+          <Link href="/privacy" className="underline">
+            개인정보처리방침
+          </Link>
+        </div>
+
         <div className="border-t border-gray-200 pt-8">
           <p className="text-gray-500 text-xs text-center leading-relaxed font-medium">
             This website is unofficial and is not associated in any way with
