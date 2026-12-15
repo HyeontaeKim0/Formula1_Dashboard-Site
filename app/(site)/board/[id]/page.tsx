@@ -4,8 +4,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import BoardDetailClient from "@/components/boardPage/boardDetailClient/BoardDetailClient";
+import CommentSection from "@/components/boardPage/comment/CommentSection";
 import DeleteButton from "@/components/boardPage/button/DeleteButton";
 import PostEditor from "@/components/boardPage/postEditor/PostEditor";
+import {
+  buildCommentThreads,
+  type Comment,
+} from "@/lib/comments/buildCommentThreads";
+
 export default async function BoardDetailPage({
   params,
 }: {
@@ -28,6 +34,15 @@ export default async function BoardDetailPage({
   } = await supabase.auth.getUser();
   const isOwner = user?.id === post.author_id;
 
+  const { data: comments, error: commentsError } = await supabase
+    .from("comments")
+    .select(
+      "id, parent_id, author_id, content, created_at, deleted_at, profiles(nickname)",
+    )
+    .eq("post_id", id)
+    .order("created_at")
+    .overrideTypes<Comment[], { merge: false }>();
+
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       {/* 뒤로 가기 */}
@@ -39,6 +54,15 @@ export default async function BoardDetailPage({
         <PostEditor post={post} isOwner={isOwner}>
           <BoardDetailClient post={post} />
         </PostEditor>
+        {commentsError ? (
+          <p className="mt-10 text-sm text-red-600">댓글을 불러오지 못했어요.</p>
+        ) : (
+          <CommentSection
+            postId={post.id}
+            threads={buildCommentThreads(comments ?? [])}
+            userId={user?.id ?? null}
+          />
+        )}
       </div>
     </div>
   );

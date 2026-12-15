@@ -140,3 +140,108 @@ create policy "삭제 안 된 본인 글은 고칠 수 있다"
   with check ((select auth.uid()) = author_id);
 
 grant update (title, content) on public.posts to authenticated;
+
+
+-- 5. 댓글 (2단: 댓글 → 대댓글) --------------------------------------------
+
+create table public.comments (
+  id bigint generated always as identity primary key,
+  post_id bigint not null references public.posts (id) on delete cascade,
+  parent_id bigint references public.comments (id) on delete cascade, -- 비어 있으면 1단 댓글
+  author_id uuid not null default auth.uid()
+    references public.profiles (id) on delete cascade,
+  content text not null,
+  created_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  -- 삭제한 댓글은 내용을 비우므로 길이 규칙에서 제외한다
+  constraint comment_content_rule check (
+    deleted_at is not null
+    or (char_length(content) <= 500 and content ~ '\S')
+  )
+);
+
+create index comments_post_idx on public.comments (post_id, created_at);
+
+alter table public.comments enable row level security;
+
+-- posts의 읽기 정책이 같이 적용되어, 삭제한 글의 댓글은 남에게 안 보인다.
+-- 삭제한 댓글의 줄은 읽힌다(대댓글의 자리를 지키기 위해). 내용은 비어 있다.
+create policy "보이는 글의 댓글은 누구나 읽는다"
+  on public.comments for select
+  using (exists (select 1 from public.posts p where p.id = post_id));
+
+create policy "로그인한 본인 이름으로만 댓글을 쓴다"
+  on public.comments for insert to authenticated
+  with check ((select auth.uid()) = author_id);
+
+create policy "본인 댓글에 삭제 표시만 할 수 있다"
+  on public.comments for update to authenticated
+  using ((select auth.uid()) = author_id and deleted_at is null)
+  with check ((select auth.uid()) = author_id and deleted_at is not null);
+
+revoke all on public.comments from anon, authenticated;
+grant select on public.comments to anon, authenticated;
+grant insert (post_id, parent_id, content) on public.comments to authenticated;
+grant update (deleted_at) on public.comments to authenticated;
+
+-- 쓰기 전 검사: 삭제된 글, 3단 댓글, 도배(10초에 1개)
+create or replace function public.check_comment()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.posts
+    where id = new.post_id and deleted_at is null
+  ) then
+    raise exception 'post_not_found';
+  end if;
+
+  -- 부모는 같은 글의, 삭제 안 된 1단 댓글이어야 한다
+  if new.parent_id is not null and not exists (
+    select 1 from public.comments
+    where id = new.parent_id
+      and post_id = new.post_id
+      and parent_id is null
+      and deleted_at is null
+  ) then
+    raise exception 'invalid_parent';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(new.author_id::text));
+
+  if exists (
+    select 1 from public.comments
+    where author_id = new.author_id
+      and created_at > now() - interval '10 seconds'
+  ) then
+    raise exception 'limit_comment';
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger comments_check
+  before insert on public.comments
+  for each row execute function public.check_comment();
+
+-- 삭제하면 내용을 실제로 지운다. 화면에서만 가리면 API로는 그대로 읽힌다
+create or replace function public.clear_deleted_comment()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.content := '';
+  new.deleted_at := now();
+  return new;
+end;
+$$;
+
+create trigger comments_clear_on_delete
+  before update on public.comments
+  for each row
+  when (new.deleted_at is not null)
+  execute function public.clear_deleted_comment();
