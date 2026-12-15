@@ -8,6 +8,7 @@ import Logo from "@/assets/img/logo/SundayParc.png";
 import Image from "next/image";
 import { FaGithub } from "react-icons/fa";
 import { usePathname } from "next/navigation";
+import LoginButton from "@/components/boardPage/button/LoginButton";
 
 const navItems = [
   { label: "결과", href: "/" },
@@ -41,7 +42,7 @@ function isNavItemActive(
   }
 
   if (item.href === "/board") {
-    return pathname === "/board";
+    return pathname === "/board" || pathname.startsWith("/board/");
   }
   return pathname === item.href;
 }
@@ -111,43 +112,36 @@ export default function Navbar() {
               />
             </Link>
 
-            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-              <div className="hidden items-center space-x-1 md:flex">
-                {navItems.map((item, index) => {
-                  const active = isNavItemActive(item, pathname, hash);
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className={linkClassName(active)}
-                      style={{
-                        animationDelay: `${index * 0.05}s`,
-                      }}
-                    >
-                      <span className="relative z-10">{item.label}</span>
-                      <span
-                        className={`absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 bg-black transition-all duration-300 ${
-                          active ? "w-3/4" : "w-0 group-hover:w-3/4"
-                        }`}
-                      />
-                    </Link>
-                  );
-                })}
+            <div className="flex shrink-0 items-center gap-1 sm:gap-10">
+              <div className="hidden items-center gap-5 space-x-1 md:flex">
+                <div>
+                  {navItems.map((item, index) => {
+                    const active = isNavItemActive(item, pathname, hash);
+                    return (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        className={linkClassName(active)}
+                        style={{
+                          animationDelay: `${index * 0.05}s`,
+                        }}
+                      >
+                        <span className="relative z-10">{item.label}</span>
+                        <span
+                          className={`absolute bottom-0 left-1/2 h-0.5 -translate-x-1/2 bg-black transition-all duration-300 ${
+                            active ? "w-3/4" : "w-0 group-hover:w-3/4"
+                          }`}
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <LoginButton />
+                </div>
               </div>
 
               <div className="flex items-center gap-1 sm:gap-2">
-                <Link
-                  href="https://github.com/HyeontaeKim0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-xl p-2 text-gray-900 transition-colors hover:bg-gray-100 hover:text-black sm:gap-2 sm:px-2"
-                  aria-label="GitHub 프로필"
-                >
-                  <FaGithub className="text-lg sm:text-xl" />
-                  <span className="hidden text-sm font-semibold sm:inline">
-                    HyeontaeKim0
-                  </span>
-                </Link>
                 {/* 다크 모드 미완성으로 비활성화
                 <button
                   onClick={toggleTheme}
@@ -194,7 +188,8 @@ export default function Navbar() {
             isMenuOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
-          <div className="flex h-16 items-center justify-end border-b border-gray-200 px-4">
+          <div className="flex h-16 items-center justify-between border-b border-gray-200 px-4">
+            <LoginButton />
             <button
               type="button"
               onClick={() => setIsMenuOpen(false)}

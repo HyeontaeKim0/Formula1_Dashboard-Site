@@ -28,9 +28,6 @@ export default async function BoardPage() {
         {/* 비로그인 상태에서 글쓰기 버튼 클릭 시 로그인 팝업 띄우기 */}
 
         <WriteButton />
-
-        {/* 로그인 버튼 */}
-        <LoginButton />
       </div>
       <div className="flex flex-col gap-4">
         <div>
