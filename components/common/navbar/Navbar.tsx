@@ -10,12 +10,11 @@ import { FaGithub } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 
 const navItems = [
-  { label: "홈", href: "/" },
+  { label: "결과", href: "/" },
   // { label: "뉴스", href: "/news" },
-  { label: "결과", href: "/result" },
+  { label: "게시판", href: "/board" },
   { label: "일정", href: "/schedule" },
   { label: "순위", href: "/standings" },
-  // { label: "게시판", href: "/board" },
   // { label: "드라이버", href: "/drivers" },
 ];
 
@@ -31,9 +30,6 @@ function isNavItemActive(
   if (item.href === "/standings") {
     return pathname === "/standings";
   }
-  if (item.href === "/result") {
-    return pathname === "/result";
-  }
   if (item.href === "/schedule") {
     return pathname === "/schedule";
   }
@@ -42,6 +38,10 @@ function isNavItemActive(
   }
   if (item.href === "/") {
     return pathname === "/" && hash !== "#race-results";
+  }
+
+  if (item.href === "/board") {
+    return pathname === "/board";
   }
   return pathname === item.href;
 }

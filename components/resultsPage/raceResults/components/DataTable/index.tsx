@@ -6,8 +6,6 @@ import EmptyOrLoading from "@/components/common/emptyOrLoading/EmptyOrLoading";
 import MobileResultCard from "./MobileResultCard";
 import type { ViewType } from "./types";
 import type { FailReason } from "@/lib/utils/failReason";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
 
 const PREVIEW_LIMIT = 10;
 
@@ -71,7 +69,6 @@ export default function DataTable({
 }) {
   const headers = getTableHeaders(view);
   const [showAll, setShowAll] = useState(false);
-  const pathname = usePathname();
 
   useEffect(() => {
     setShowAll(false);
@@ -79,9 +76,7 @@ export default function DataTable({
 
   const visibleResults = showAll
     ? raceResults
-    : pathname === "/"
-      ? raceResults.slice(0, 5)
-      : raceResults.slice(0, 10);
+    : raceResults.slice(0, PREVIEW_LIMIT);
 
   const hasMore = !isLoading && raceResults.length > PREVIEW_LIMIT;
   const hiddenCount = raceResults.length - PREVIEW_LIMIT;
@@ -104,25 +99,12 @@ export default function DataTable({
                 />
               ))}
             </div>
-            {pathname === "/" ? (
-              <Link
-                href="/result"
-                className="text-sm font-semibold text-muted transition-colors hover:text-asphalt"
-              >
-                <span className="cursor-pointer mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt">
-                  전체 보기
-                </span>
-              </Link>
-            ) : (
-              <>
-                {hasMore && (
-                  <MoreResultsButton
-                    showAll={showAll}
-                    hiddenCount={hiddenCount}
-                    onToggle={toggleShowAll}
-                  />
-                )}
-              </>
+            {hasMore && (
+              <MoreResultsButton
+                showAll={showAll}
+                hiddenCount={hiddenCount}
+                onToggle={toggleShowAll}
+              />
             )}
           </>
         )}
@@ -166,25 +148,12 @@ export default function DataTable({
             )}
           </tbody>
         </table>
-        {pathname === "/" ? (
-          <Link
-            href="/result"
-            className="cursor-pointer mt-3 flex w-full items-center justify-center gap-1.5 rounded-none border border-rule bg-white py-2.5 text-sm font-semibold text-muted transition-colors hover:border-asphalt hover:text-asphalt"
-          >
-            <span className="text-sm font-semibold text-muted transition-colors hover:text-asphalt">
-              전체 보기
-            </span>
-          </Link>
-        ) : (
-          <>
-            {hasMore && (
-              <MoreResultsButton
-                showAll={showAll}
-                hiddenCount={hiddenCount}
-                onToggle={toggleShowAll}
-              />
-            )}
-          </>
+        {hasMore && (
+          <MoreResultsButton
+            showAll={showAll}
+            hiddenCount={hiddenCount}
+            onToggle={toggleShowAll}
+          />
         )}
       </div>
     </>
